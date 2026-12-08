@@ -13,11 +13,10 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACN0lEQVR4Xu3cwXHUQBRFUZnyyqGQA5kQHpk4B4fC1ixMecNMmUfh97ulcxLw6PvXVW9axwEAAAAAAAAAAAAAAAAAK3hY4Ue8e315Wur3jHj4+nPk7/5pieWwEzeNb8nwcliLDw2uyJcPf9znsRl/Y3BKM+UYfOB99RMyUA6b8W/6cxtYDnbRXo7++p9JeXrV5Sg/2yk1Z1hdDvbSW47myp9bbZK95WA7loO7SstRK+FFdOZZWg52ZDmYfq2wI+VAOcgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55eCux/Vn8+37Kl+6+e+efyz9JSPlwJmDnHKgHOSUg7tK3wTrXN+7lMInwpQDZw5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnLKwV1uvE1y441dea3gQEpOOVAOcm687cqNNyY5c+DMQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBzo23SW68sStnDpw5yCkHykHOjbddufHGJGcOnDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnKlchQuWVxKZ56l5WBHloMFzhydEl5BbZLKwQLlOI7eyp9YLRvHUS9H89nOpzw9rxXWeK28Ka//afTnVvp4y02vL0+n+c99qv5avJl8rUw9814GpzRZjncSctPgWvw+ANz+XUNsiTMZAAAAAAAAAAAAAAAAcF2/ADOXS/+5VprQAAAAAElFTkSuQmCC">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{--bg:#000;--fg:#f2f2f2;--sub:#9a9a9a;--line:#2a2a2a;--cell:#141414;--bar:78px;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#000;--fg:#f2f2f2;--sub:#9a9a9a;--line:#2a2a2a;--cell:#141414;--bar:78px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;overflow:hidden}
-.screen{display:none;height:100%;flex-direction:column}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;overflow:hidden;overscroll-behavior:none}
+.screen{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);display:none;flex-direction:column}
 .screen.on{display:flex}
 #list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;align-content:start;
 grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 36px)/4)}
@@ -153,7 +152,6 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 </section>
 
 <section class="screen" id="E">
-  <div class="top" style="justify-content:flex-start"><button class="ib" id="eBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
   <div class="head">設定</div>
   <div class="form">
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
@@ -161,10 +159,10 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
   </div>
+  <div class="bar"><button class="ib" id="eBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
 </section>
 
 <section class="screen" id="I">
-  <div class="top" style="justify-content:flex-start"><button class="ib" id="iBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
   <div class="head">初期設定</div>
   <div class="form">
     <label class="f fh">Googleアカウント<small>（ドライブ連携用のメールアドレス）</small></label>
@@ -177,10 +175,10 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
     <label class="f" style="margin-top:16px"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
     <div class="hint" id="rdlast"></div>
   </div>
+  <div class="bar"><button class="ib" id="iBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
 </section>
 
 <section class="screen" id="F">
-  <div class="top" style="justify-content:flex-start"><button class="ib" id="fBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
   <div class="head" id="ftl"></div>
   <div class="form fbody">
     <div id="fn"></div>
@@ -190,6 +188,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
     <div class="frow" id="fi"><button class="fb" id="ff">ファイル選択</button><button class="fb pri" id="fgo">取り込み</button><button class="fb wide" id="fpst">クリップボードから貼り付け</button></div>
     <input type="file" id="fp" accept=".json,.txt,application/json,text/plain" hidden>
   </div>
+  <div class="bar"><button class="ib" id="fBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
 </section>
 
 <section class="screen" id="D">
