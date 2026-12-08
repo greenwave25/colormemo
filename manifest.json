@@ -1,6 +1,6 @@
 {
-  "name": "カラーノート",
-  "short_name": "カラーノート",
+  "name": "カラーメモ",
+  "short_name": "カラーメモ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
