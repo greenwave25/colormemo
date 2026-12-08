@@ -39,7 +39,7 @@ grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset
 label.f{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
 label.fh{font-weight:800;font-size:17px;color:var(--fg);margin-top:16px}
 label.fh small{font-weight:400;font-size:12px;color:var(--sub);margin-left:6px}
-input[type=email]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#000;color:var(--fg);min-height:48px;outline:none;font-family:inherit}
+input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#000;color:var(--fg);min-height:48px;outline:none;font-family:inherit}
 .hint{font-size:12px;color:var(--sub);margin-top:6px}
 .form.fbody{display:flex;flex-direction:column;gap:12px}
 #fn{font-size:13px;color:var(--sub);white-space:pre-line}
@@ -49,7 +49,17 @@ input[type=email]{width:100%;font-size:18px;padding:12px;border:1px solid var(--
 .fb{flex:1;min-width:0;padding:16px;font-size:17px;font-weight:600;border-radius:10px;border:none;background:#1c1c1e;color:var(--fg);font-family:inherit}
 .fb.pri{background:#0a6cc9;color:#fff}
 .fb.wide{flex-basis:100%;padding:14px;font-size:16px}
-#iv1.warn{color:#ffd60a}
+#sbc{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:100}
+.sbtn{display:block;width:100%;padding:13px;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:#161616;color:var(--fg);font-size:15px;text-align:left;font-family:inherit}
+.sbtn small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.initbtn{padding:16px 18px;margin-top:6px}
+.initbtn.warn{border-color:#0a6cc9;box-shadow:0 0 0 1px #0a6cc9}
+.itl{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:700;margin-bottom:10px}
+.chev{color:var(--sub);font-size:24px;font-weight:400}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.ik{color:var(--sub);font-size:14px;flex:none}
+.iv{font-size:16px;font-weight:600;color:var(--fg);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv.unset{color:#1c1300;background:#f5c542;border-radius:12px;padding:2px 12px;font-weight:800;flex:none}
 #ts{display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:#0a6cc9;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;text-align:center;max-width:86%}
 .top{display:flex;justify-content:flex-end;align-items:center;height:56px;padding:0 8px;flex:none}
 .top .ib{height:48px}
@@ -110,6 +120,7 @@ input[type=email]{width:100%;font-size:18px;padding:12px;border:1px solid var(--
 </style>
 </head>
 <body>
+<div id="sbc"></div>
 
 <section class="screen on" id="A">
   <div id="srow"><span id="smsg"></span><button id="sbtn"></button></div>
@@ -144,10 +155,12 @@ input[type=email]{width:100%;font-size:18px;padding:12px;border:1px solid var(--
 <section class="screen" id="E">
   <div class="top" style="justify-content:flex-start"><button class="ib" id="eBack" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button></div>
   <div class="head">設定</div>
-  <button class="row" id="rInit">初期設定<small id="iv1"></small></button>
-  <button class="row" id="rImp">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
-  <button class="row" id="rExp">エクスポート<small>メモをファイルに書き出します</small></button>
-  <div style="padding:16px 20px"><div style="font-size:13px;color:var(--sub)">保存データの保護</div><div class="hint" id="pst">確認中…</div></div>
+  <div class="form">
+    <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
+    <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
+    <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
+    <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
+  </div>
 </section>
 
 <section class="screen" id="I">
@@ -157,7 +170,11 @@ input[type=email]{width:100%;font-size:18px;padding:12px;border:1px solid var(--
     <label class="f fh">Googleアカウント<small>（ドライブ連携用のメールアドレス）</small></label>
     <input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
     <div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、ドライブには接続できません。</div>
-    <label class="f"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
+    <label class="f fh">暗号化の合言葉<small>（8文字以上）</small></label>
+    <input type="password" id="epw" placeholder="ドライブに保存するメモの暗号化用" autocomplete="off" autocapitalize="off">
+    <div class="hint">ドライブ上のメモは、この合言葉で暗号化（AES-256）されます。合言葉はこの端末の中にだけ保存され、ドライブには送られません。別の端末で使うときは、同じ合言葉を入力してください。合言葉を忘れると、ドライブのメモは復元できません。</div>
+    <button class="sbtn" id="rebuildBtn" type="button">ドライブのデータを作り直す<small>合言葉を変えたときや、忘れたときに、この端末のメモと今の合言葉でドライブを上書きします</small></button>
+    <label class="f" style="margin-top:16px"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
     <div class="hint" id="rdlast"></div>
   </div>
 </section>
@@ -254,8 +271,9 @@ $("selDel").onclick=()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件�
 let delCur=false;
 document.querySelectorAll(".bDel").forEach(b=>b.onclick=()=>{$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
 const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削除"};
-$("d2No").onclick=()=>{delCur=false;impData=null;d2Close()};
+$("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
+  if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
   if(impData){const n=impData.length;memos=impData;impData=null;save();d2Close();exitSel();renderList();toast(n+"件の取り込みが完了しました");show("A");return}
   if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);save();d2Close();home();return}
   memos=memos.filter(m=>!sel.has(m.id));save();d2Close();exitSel();renderList()};
@@ -331,8 +349,8 @@ let acct=ls("memo:acct")||"";
 let savedAt=+ls(TS)||Math.max(0,...memos.map(m=>m.updated||0));
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
 function localSave(){ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
-const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"]};
-const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
+const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うため、ドライブのデータを読めません","設定"]};
+const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",badpw:"合言葉不一致",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
 function prog(n,t){showLoad(t,PG[n])}
@@ -378,13 +396,42 @@ async function writeFile(text){
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
 const pack=()=>({v:1,savedAt,memos});
-function parse(t){try{const o=JSON.parse(t);return o&&Array.isArray(o.memos)?o:null}catch(e){return null}}
+// ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
+const hasPw=()=>(ls("memo:pw")||"").length>=8;
+const KIT=200000,AAD=new TextEncoder().encode("memo-v1");
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let wsalt=null,ckey=null,cid="";
+async function getKey(salt,it){
+  const pw=ls("memo:pw")||"",id=salt+"|"+it+"|"+pw;
+  if(ckey&&cid===id)return ckey;
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFKC")),"PBKDF2",false,["deriveKey"]);
+  ckey=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(salt),iterations:it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  cid=id;return ckey}
+async function encText(o){
+  if(!wsalt)wsalt=b64e(crypto.getRandomValues(new Uint8Array(16)));
+  const key=await getKey(wsalt,KIT),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:AAD},key,new TextEncoder().encode(JSON.stringify(o)));
+  return JSON.stringify({enc:1,k:KIT,s:wsalt,i:b64e(iv),c:b64e(new Uint8Array(ct))})}
+async function decText(t){
+  let j;try{j=JSON.parse(t)}catch(e){return null}
+  if(j&&j.enc===1&&j.s&&j.i&&j.c){
+    try{
+      const key=await getKey(j.s,+j.k||KIT);
+      const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(j.i),additionalData:AAD},key,b64d(j.c));
+      const o=JSON.parse(new TextDecoder().decode(pt));
+      if(!(o&&Array.isArray(o.memos)))return null;
+      wsalt=j.s;return {o,plain:false}}
+    catch(e){return {bad:true}}}
+  if(j&&Array.isArray(j.memos))return {o:j,plain:true};
+  return null}
+// ---- /暗号化
 function refreshUI(){renderList();if($("D").classList.contains("on"))doSearch()}
 function sched(){if(!driveOK)return;clearTimeout(tm);dstat("unsynced");tm=setTimeout(push,1500)}
 async function push(){
   if(!driveOK)return;if(busy){again=true;return}
   busy=true;dstat("syncing");
-  try{await writeFile(JSON.stringify(pack()));dstat("synced")}
+  try{await writeFile(await encText(pack()));dstat("synced")}
   catch(e){dstat(derr(e));if(e&&e.code==="need_login")arm()}
   busy=false;if(again){again=false;push()}}
 async function pull(){
@@ -393,15 +440,18 @@ async function pull(){
   try{
     prog(1,"フォルダを確認中…");await ensure();
     prog(2,"データファイルを検索中…");const fs=await findFiles();
-    let remote=null;
+    let remote=null,plain=false;
     if(fs.length){prog(3,"データを読み込み中…");fileId=fs[0].id;
-      remote=parse(await (await gf(API+"/"+fileId+"?alt=media")).text());
-      if(!remote){dstat("readfail");return}}
+      const d=await decText(await (await gf(API+"/"+fileId+"?alt=media")).text());
+      if(!d){dstat("readfail");return}
+      if(d.bad){dstat("badpw");return}
+      remote=d.o;plain=d.plain}
     prog(4,"完了");driveOK=true;let pushed=false;
     if(remote&&remote.savedAt>savedAt){
       memos=remote.memos;savedAt=remote.savedAt;
-      localSave();refreshUI()}
-    else if(!remote||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
+      localSave();refreshUI();
+      if(plain){await push();pushed=true}}
+    else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
       if(!savedAt)savedAt=Date.now();localSave();await push();pushed=true}
     if(!pushed)dstat("synced")}
   catch(e){dstat(derr(e))}
@@ -414,6 +464,7 @@ async function fillAcct(){if(acct||!hasTok())return;
     const m=j&&j.user&&j.user.emailAddress;if(m){acct=m;ls("memo:acct",m)}}catch(e){}}
 async function connect(silent,gest){
   if(pulling||busy)return;
+  if(!hasPw()){dstat("nopw");return}
   try{if(!hasTok())await login(silent);await pull();await fillAcct()}
   catch(e){
     if(silent){dstat(driveOK?"expired":"off");if(!gest)arm()}
@@ -444,17 +495,42 @@ function redirectLogin(){
   location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+q.toString())}
 function startDrive(){
   dstat("off");
+  if(!hasPw()){dstat("nopw");return}
   if(hasTok()){connect(true,false);return}
   if(ls("memo:rdp")==="1"){ls("memo:rdp",null);ls("memo:auto","");ls("memo:rdlast","Googleの画面から戻れませんでした（リダイレクトURIの設定を確認してください）。自動接続をオフにしました")}
   else if(autoOn()&&(acct||wasConn())&&canAuto()){redirectLogin();return}
   if(acct||wasConn())connect(true,false)}
-function fillInit(){$("acct").value=acct;$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
-function updInit(){const u=!acct;$("iv1").textContent="Googleアカウント: "+(u?"⚠ 未設定":acct);$("iv1").classList.toggle("warn",u)}
-$("sbtn").onclick=()=>connect(false,false);
+function fillInit(){$("acct").value=acct;$("epw").value=ls("memo:pw")||"";$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
+function updInit(){
+  const ua=!acct,up=!hasPw();
+  const st=(id,v,u)=>{const e=$(id);e.textContent=v;e.className="iv"+(u?" unset":"")};
+  st("iv1",ua?"⚠ 未設定":acct,ua);st("iv2",up?"⚠ 未設定":"設定済み",up);
+  $("rInit").className="sbtn initbtn"+((ua||up)?" warn":"")}
+$("sbtn").onclick=()=>{if(ds==="nopw"||ds==="badpw"){fillInit();show("I");return}connect(false,false)};
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("memo:acct",acct);
   tok=null;tokExp=0;ls("memo:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
   dstat("off");if(acct)arm();updInit();toast(acct?"アカウントを設定しました":"アカウントを解除しました")};
 $("autoR").onchange=()=>{ls("memo:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("memo:rdp",null);ls("memo:rdt",null)}toast($("autoR").checked?"次に開いた時から自動接続します":"自動接続をやめました")};
+$("epw").onchange=()=>{const v=$("epw").value;
+  if(v!==""&&v.length<8){toast("合言葉は8文字以上にしてください");$("epw").value=ls("memo:pw")||"";return}
+  ls("memo:pw",v||null);wsalt=null;ckey=null;cid="";
+  driveOK=false;dstat(v?"off":"nopw");if(v)arm();updInit();
+  toast(v?"合言葉を設定しました":"合言葉を解除しました")};
+let rebuildMode=false;
+$("rebuildBtn").onclick=()=>{
+  if(!hasPw()){toast("先に合言葉を設定してください");return}
+  rebuildMode=true;
+  $("d2t").textContent="ドライブの「メモ.dat」を、この端末のメモと今の合言葉で上書きします。ドライブ側の今の内容は失われます。よろしいですか？";
+  $("d2Yes").textContent="上書きする";$("dlg2").classList.add("on")};
+async function rebuild(){
+  if(busy||pulling)return;
+  try{
+    if(!hasTok())await login(false);
+    busy=true;dstat("syncing");await ensure();wsalt=null;
+    if(!savedAt)savedAt=Date.now();
+    await writeFile(await encText(pack()));driveOK=true;dstat("synced");toast("ドライブのデータを作り直しました")}
+  catch(e){dstat(derr(e))}
+  busy=false}
 async function reqPersist(){
   let t;
   try{
