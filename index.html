@@ -314,13 +314,13 @@ const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削�
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
   if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
-  if(impData){const n=impData.length;memos=impData;impData=null;setPc(impPc||null);if(!PC)memos.forEach(m=>{m.locked=false});impPc=null;save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
+  if(impData){const n=impData.length;memos=impData;impData=null;save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
   if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);save();d2Close();home();return}
   memos=memos.filter(m=>!sel.has(m.id));save();d2Close();exitSel();renderList()};
 $("add").onclick=()=>openMemo({id:null,title:"",body:"",color:COLORS[3]},true);
 
 // ---- パスコードロック
-let PC=null,impPc=null,lastPc="";
+let PC=null,lastPc="";
 try{PC=JSON.parse(localStorage.getItem("memo:pc")||"null")}catch(e){PC=null}
 function setPc(o){PC=(o&&o.s&&o.h)?o:null;try{if(PC)localStorage.setItem("memo:pc",JSON.stringify(PC));else localStorage.removeItem("memo:pc")}catch(e){}updPc()}
 const anyLocked=()=>memos.some(m=>m.locked);
@@ -364,7 +364,7 @@ async function encMemo(m){
 async function decMemo(e){
   try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.i)},await fixKey(b64d(e.s)),b64d(e.c));
     return String(JSON.parse(new TextDecoder().decode(pt)).b||"")}catch(x){return null}}
-async function openGuard(m){if(m.locked&&!await askPc("パスコード入力"))return;openMemo(m,false)}
+async function openGuard(m){if(m.locked){if(!PC){toast("パスコードが未設定です","err");return}if(!await askPc("パスコード入力"))return}openMemo(m,false)}
 function updLock(){const b=$("bLock");if(b)b.setAttribute("aria-label",cur&&cur.locked?"ロック解除":"ロック")}
 function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設定"}
 $("bLock").onclick=async()=>{
@@ -374,6 +374,7 @@ $("bLock").onclick=async()=>{
   if(cur.locked){home()}};
 $("rPc").onclick=async()=>{
   if(PC){
+    if(!await askPc("パスコード入力"))return;
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
     if(n===null)return;
     if(n===""){if(anyLocked()){toast("ロック済みのメモがあります","err");return}
@@ -520,7 +521,7 @@ async function writeFile(text){
   const body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:FILE,parents:[fid],mimeType:"text/plain"})+"\r\n--"+b+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+text+"\r\n--"+b+"--";
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
-const pack=()=>({v:1,savedAt,memos,pc:PC});
+const pack=()=>({v:1,savedAt,memos});
 // ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
 const hasPw=()=>(ls("memo:pw")||"").length>=8;
 const KIT=200000,AAD=new TextEncoder().encode("memo-v1");
@@ -573,7 +574,7 @@ async function pull(){
       remote=d.o;plain=d.plain}
     prog(4,"完了");driveOK=true;let pushed=false;
     if(remote&&remote.savedAt>savedAt){
-      memos=remote.memos;savedAt=remote.savedAt;if("pc" in remote)setPc(remote.pc||null);
+      memos=remote.memos;savedAt=remote.savedAt;
       localSave();refreshUI();
       if(plain){await push();pushed=true}}
     else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
@@ -686,7 +687,7 @@ async function exportText(){
   for(const m of memos){
     if(m.locked){const c={...m,body:"",enc:await encMemo(m)};out.push(c)}
     else out.push(m)}
-  return JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),pc:PC,memos:out},null,1)}
+  return JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),memos:out},null,1)}
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("rExp").onclick=async()=>{
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=await exportText();
@@ -702,7 +703,7 @@ $("rExp").onclick=async()=>{
 $("rImp").onclick=()=>$("fp").click();
 function parseMemos(t){
   const j=JSON.parse(t.replace(/^﻿/,""));
-  const a=Array.isArray(j)?j:(j&&j.memos);impPc=(!Array.isArray(j)&&j&&j.pc&&j.pc.s&&j.pc.h)?{s:String(j.pc.s),h:String(j.pc.h)}:null;
+  const a=Array.isArray(j)?j:(j&&j.memos);
   if(!Array.isArray(a))throw 0;
   const now=Date.now(),seen=new Set();
   return a.filter(m=>m&&typeof m==="object").map((m,i)=>({id:typeof m.id==="string"&&m.id?m.id:String(now)+i,title:String(m.title||""),body:String(m.body||""),color:typeof m.color==="string"&&m.color?m.color:COLORS[3],updated:+m.updated||now,created:+m.created||+m.updated||now,locked:m.locked===true,enc:(m.enc&&m.enc.s&&m.enc.i&&m.enc.c)?{s:String(m.enc.s),i:String(m.enc.i),c:String(m.enc.c)}:undefined})).filter(m=>!seen.has(m.id)&&seen.add(m.id));
