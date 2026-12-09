@@ -364,13 +364,12 @@ async function encMemo(m){
 async function decMemo(e){
   try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.i)},await fixKey(b64d(e.s)),b64d(e.c));
     return String(JSON.parse(new TextDecoder().decode(pt)).b||"")}catch(x){return null}}
-async function openGuard(m){openMemo(m,false)}
+async function openGuard(m){if(m.locked&&!await askPc("パスコード入力"))return;openMemo(m,false)}
 function updLock(){const b=$("bLock");if(b)b.setAttribute("aria-label",cur&&cur.locked?"ロック解除":"ロック")}
 function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設定"}
 $("bLock").onclick=async()=>{
   const i=memos.findIndex(x=>x.id===cur.id);if(i<0)return;
-  if(cur.locked){if(!await askPc("パスコード入力"))return}
-  else if(!PC){toast("パスコードが未設定です","err");return}
+  if(!cur.locked&&!PC){toast("パスコードが未設定です","err");return}
   cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);save();updLock();
   if(cur.locked){home()}};
 $("rPc").onclick=async()=>{
