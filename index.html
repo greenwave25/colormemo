@@ -187,6 +187,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div></button>
+    <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
@@ -393,7 +394,7 @@ $("ttl").addEventListener("paste",e=>{
   const t=((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\r\n?/g,"\n");
   const i=t.indexOf("\n");if(i<0)return;
   e.preventDefault();
-  const first=t.slice(0,i),rest=t.slice(i+1),el=$("ttl"),s=el.selectionStart,en=el.selectionEnd;
+  const first=t.slice(0,i),rest=trimOn()?t.slice(i+1).replace(/^(?:[ \t\u3000]*\n)+/,""):t.slice(i+1),el=$("ttl"),s=el.selectionStart,en=el.selectionEnd;
   el.value=(el.value.slice(0,s)+first+el.value.slice(en)).slice(0,100);
   const b=$("bd"),old=b.value;
   b.value=rest+(old&&rest&&!rest.endsWith("\n")?"\n":"")+old;
@@ -703,6 +704,10 @@ let loadT=null;
 function showLoad(m,p){$("loadMsg").textContent=m;$("loadBar").style.width=p+"%";$("loadPct").textContent=p+"%";$("load").classList.add("on");clearTimeout(loadT);loadT=setTimeout(hideLoad,30000)}
 function hideLoad(){clearTimeout(loadT);$("load").classList.remove("on")}
 loadTok();handleReturn();updInit();startDrive();if(!redirecting)reqPersist();
+// 貼り付け設定（移行用）
+const trimOn=()=>ls("memo:trim")!=="0";
+$("trimPaste").checked=trimOn();
+$("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 </script>
 </body>
 </html>
