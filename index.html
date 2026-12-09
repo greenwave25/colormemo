@@ -307,7 +307,7 @@ L.addEventListener("click",async e=>{
   const m=memos.find(x=>x.id===id);if(m)await openGuard(m);
 });
 $("selCancel").onclick=exitSel;
-$("selDel").onclick=async()=>{if(!sel.size)return;if(memos.some(m=>sel.has(m.id)&&m.locked)&&!await askPc("パスコード入力"))return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
+$("selDel").onclick=async()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
 let delCur=false;
 document.querySelectorAll(".bDel").forEach(b=>b.onclick=()=>{$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
 const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削除"};
@@ -345,9 +345,7 @@ function pcPrompt(title,o){return new Promise(res=>{
 async function askPc(msg){
   if(!PC)return true;
   for(;;){
-    const v=await pcPrompt(msg,{forgot:true});if(v===null)return false;
-    if(v==="RESET"){
-      memos=memos.filter(m=>!m.locked);setPc(null);save();exitSel();renderList();toast("パスコードを初期化しました","ok");return false}
+    const v=await pcPrompt(msg);if(v===null)return false;
     if(await hashPc(v,PC.s)===PC.h){lastPc=v;return true}
     toast("パスコードが違います","err")}}
 async function newPc(n){const s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -355,28 +353,28 @@ async function newPc(n){const s=Array.from(crypto.getRandomValues(new Uint8Array
 async function pcKey(code,salt){
   const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function encMemo(m,code){
+const FIXK="colormemo-export-v1";
+async function fixKey(salt){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(FIXK),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:1000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encMemo(m){
   const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await pcKey(code,s),new TextEncoder().encode(JSON.stringify({b:m.body})));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await fixKey(s),new TextEncoder().encode(JSON.stringify({b:m.body})));
   return {s:b64e(s),i:b64e(iv),c:b64e(new Uint8Array(ct))}}
-async function decMemo(e,code){
-  try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.i)},await pcKey(code,b64d(e.s)),b64d(e.c));
-    const o=JSON.parse(new TextDecoder().decode(pt));return {t:o.t===undefined?undefined:String(o.t),b:String(o.b||"")}}catch(x){return null}}
-async function openGuard(m){
-  if(m.locked&&!await askPc("パスコード入力"))return;
-  if(m.enc){const r=await decMemo(m.enc,lastPc);
-    if(r){if(r.t!==undefined&&(!m.title||m.title==="暗号化メモ"))m.title=r.t;m.body=r.b;delete m.enc;save();renderList()}else toast("内容を復号できません","err")}
-  openMemo(m,false)}
+async function decMemo(e){
+  try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(e.i)},await fixKey(b64d(e.s)),b64d(e.c));
+    return String(JSON.parse(new TextDecoder().decode(pt)).b||"")}catch(x){return null}}
+async function openGuard(m){openMemo(m,false)}
 function updLock(){const b=$("bLock");if(b)b.setAttribute("aria-label",cur&&cur.locked?"ロック解除":"ロック")}
 function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設定"}
 $("bLock").onclick=async()=>{
-  if(!PC){toast("パスコードが未設定です","err");return}
   const i=memos.findIndex(x=>x.id===cur.id);if(i<0)return;
+  if(cur.locked){if(!await askPc("パスコード入力"))return}
+  else if(!PC){toast("パスコードが未設定です","err");return}
   cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);save();updLock();
   if(cur.locked){home()}};
 $("rPc").onclick=async()=>{
   if(PC){
-    if(!await askPc("パスコード入力"))return;
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
     if(n===null)return;
     if(n===""){if(anyLocked()){toast("ロック済みのメモがあります","err");return}
@@ -687,12 +685,11 @@ applyFs();
 async function exportText(){
   const out=[];
   for(const m of memos){
-    if(m.locked){const e=m.enc||await encMemo(m,lastPc);const c={...m,body:"",enc:e};out.push(c)}
+    if(m.locked){const c={...m,body:"",enc:await encMemo(m)};out.push(c)}
     else out.push(m)}
   return JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),pc:PC,memos:out},null,1)}
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("rExp").onclick=async()=>{
-  if(anyLocked()&&!await askPc("パスコード入力"))return;
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=await exportText();
   try{
     if(matchMedia("(pointer:coarse)").matches&&navigator.share&&navigator.canShare){
@@ -715,7 +712,7 @@ $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
   let list;
   try{list=parseMemos(await f.text())}catch(x){toast("読み込めないファイルです","err");return}
   if(!list.length){toast("取り込めるメモがありません","err");return}
-  list.forEach(m=>{if(m.locked&&m.enc)m.body=""});
+  for(const m of list){if(m.enc){const b=m.locked?await decMemo(m.enc):null;m.body=b===null?"":b;delete m.enc}}
   impData=list;
   $("d2t").textContent="現在のメモ（"+memos.length+"件）をすべて削除し、取り込む内容（"+list.length+"件）に置き換えます。よろしいですか？";
   $("d2Yes").textContent="置き換える";$("dlg2").classList.add("on")};
