@@ -105,6 +105,17 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .pv .cell{height:96px;width:46%;cursor:default}
 .pv .ttl2{font-size:calc(22px + var(--d));font-weight:700;margin-top:18px}
 .pv .ln{font-size:calc(18px + var(--d));line-height:calc(28px + var(--d)*1.5);border-bottom:1px dashed #333}
+.cell.lk .lkc{flex:1;display:flex;align-items:center;justify-content:center}
+.cell.lk .lkc svg{width:34px;height:34px;stroke:#c8c8cc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lv .cell.lk .lkc{justify-content:center}
+#pcd{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:30}
+#pcd.on{display:flex}
+#pcd>div{background:#1c1c1e;border-radius:14px;padding:22px;width:290px;text-align:center}
+#pcd p{margin:0 0 14px;font-size:15px}
+#pcIn{width:100%;font-size:28px;letter-spacing:.5em;text-align:center;padding:10px 0 10px .5em;border:1px solid var(--line);border-radius:10px;background:#000;color:var(--fg);font-family:inherit}
+#pcd .pb2{display:flex;gap:10px;margin-top:16px}
+#pcd .pb2 button{flex:1;font-size:16px;padding:12px 0;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);font-family:inherit}
+#pcd .pb2 #pcOk{background:#0a84ff;color:#fff;font-weight:700}
 .bar.obar{padding:0 12px;gap:8px}
 .obar button{flex:1;height:54px;padding:0;border-radius:8px;border:1px solid var(--line);background:#161616;color:var(--fg);font-size:16px;font-family:inherit}
 .bar{height:var(--bar);flex:none;display:flex;justify-content:center;align-items:center;gap:36px;border-top:1px solid var(--line);background:#000}
@@ -154,6 +165,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
   <div class="bar" id="barEdit">
     <button class="ib" id="bColor" aria-label="色設定"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
     <button class="ib" id="bOk" aria-label="確定"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
+    <button class="ib" id="bLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bBack1" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button>
   </div>
@@ -169,6 +181,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
   <div class="form">
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
+    <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div></button>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
@@ -223,6 +236,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 <div id="load"><div><p id="loadMsg"></p><div class="pb"><i id="loadBar"></i></div><small id="loadPct"></small></div></div>
 <div id="dlg"><div><p>編集内容が保存されていません。<br>破棄して戻りますか？</p><button id="dNo">編集に戻る</button><button class="d" id="dYes">破棄</button></div></div>
 
+<div id="pcd"><div><p id="pcT"></p><input id="pcIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="pb2"><button id="pcNo">キャンセル</button><button id="pcOk">OK</button></div></div></div>
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="dlg2"><div><p id="d2t"></p><button id="d2No">キャンセル</button><button class="d" id="d2Yes">削除</button></div></div>
@@ -255,7 +269,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function renderList(){
   const l=$("list");
   const sorted=sortMemos();
-  l.innerHTML=sorted.map(m=>`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
+  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
 let selMode=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
@@ -276,32 +290,82 @@ L.addEventListener("pointerdown",e=>{
 L.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
 ["pointerup","pointercancel","pointerleave"].forEach(t=>L.addEventListener(t,()=>clearTimeout(lpT)));
 L.addEventListener("contextmenu",e=>e.preventDefault());
-L.addEventListener("click",e=>{
+L.addEventListener("click",async e=>{
   const c=e.target.closest(".cell");if(!c)return;
   if(lpFired){lpFired=false;return}
   const id=c.dataset.id;
   if(selMode){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)exitSel();else updSel();return}
-  const m=memos.find(x=>x.id===id);if(m)openMemo(m,false);
+  const m=memos.find(x=>x.id===id);if(m)await openGuard(m);
 });
 $("selCancel").onclick=exitSel;
-$("selDel").onclick=()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
+$("selDel").onclick=async()=>{if(!sel.size)return;if(memos.some(m=>sel.has(m.id)&&m.locked)&&!await askPc("ロック済みのメモが含まれています。パスコードを入力"))return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
 let delCur=false;
-document.querySelectorAll(".bDel").forEach(b=>b.onclick=()=>{$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
+document.querySelectorAll(".bDel").forEach(b=>b.onclick=async()=>{if(cur.locked&&!await askPc("このメモを削除するにはパスコードを入力"))return;$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
 const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削除"};
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
   if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
-  if(impData){const n=impData.length;memos=impData;impData=null;save();d2Close();exitSel();renderList();toast("インポートしました（"+n+"件）");return}
+  if(impData){const n=impData.length;memos=impData;impData=null;setPc(impPc||null);if(!PC)memos.forEach(m=>{m.locked=false});impPc=null;save();d2Close();exitSel();renderList();toast("インポートしました（"+n+"件）");return}
   if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);save();d2Close();home();return}
   memos=memos.filter(m=>!sel.has(m.id));save();d2Close();exitSel();renderList()};
 $("add").onclick=()=>openMemo({id:null,title:"",body:"",color:COLORS[3]},true);
 
+// ---- パスコードロック
+let PC=null,impPc=null;
+try{PC=JSON.parse(localStorage.getItem("memo:pc")||"null")}catch(e){PC=null}
+function setPc(o){PC=(o&&o.s&&o.h)?o:null;try{if(PC)localStorage.setItem("memo:pc",JSON.stringify(PC));else localStorage.removeItem("memo:pc")}catch(e){}updPc()}
+const anyLocked=()=>memos.some(m=>m.locked);
+async function hashPc(code,salt){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:100000},k,256);
+  return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function pcPrompt(title,o){return new Promise(res=>{
+  const box=$("pcd"),inp=$("pcIn");$("pcT").textContent=title;inp.value="";box.classList.add("on");setTimeout(()=>inp.focus(),50);
+  const done=v=>{box.classList.remove("on");inp.blur();inp.onkeydown=null;$("pcOk").onclick=null;$("pcNo").onclick=null;res(v)};
+  const ok=()=>{const v=inp.value;if(/^\d{4}$/.test(v)||(o&&o.empty&&v===""))done(v);else toast("数字4桁で入力してください")};
+  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,"")};
+  inp.onkeydown=e=>{if(e.key==="Enter")ok()};
+  $("pcOk").onclick=ok;$("pcNo").onclick=()=>done(null)})}
+async function askPc(msg){
+  if(!PC)return true;
+  for(;;){
+    const v=await pcPrompt(msg);if(v===null)return false;
+    if(await hashPc(v,PC.s)===PC.h)return true;
+    toast("パスコードが違います")}}
+async function newPc(n){const s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");
+  setPc({s,h:await hashPc(n,s)});save()}
+async function openGuard(m){
+  if(m.locked&&!await askPc("パスコードを入力"))return;
+  openMemo(m,false)}
+function updLock(){const b=$("bLock");if(b)b.setAttribute("aria-label",cur&&cur.locked?"ロック解除":"ロック")}
+function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設定"}
+$("bLock").onclick=async()=>{
+  if(!PC){toast("設定画面でパスコードを設定してください");return}
+  if(!await askPc(cur.locked?"パスコードを入力（ロックを解除）":"パスコードを入力（このメモをロック）"))return;
+  if(cur.locked){cur.locked=false;updLock();toast("ロックを解除しました（確定で保存されます）")}
+  else{cur.locked=true;commit()}};
+$("rPc").onclick=async()=>{
+  if(PC){
+    if(!await askPc("現在のパスコードを入力"))return;
+    const n=await pcPrompt("新しいパスコード（4桁）。空欄で解除",{empty:true});
+    if(n===null)return;
+    if(n===""){if(anyLocked()){toast("ロック済みのメモがあるため、解除できません");return}
+      setPc(null);save();toast("パスコードを解除しました");return}
+    const c=await pcPrompt("もう一度入力");if(c===null)return;
+    if(c!==n){toast("入力が一致しません");return}
+    await newPc(n);toast("パスコードを変更しました")}
+  else{
+    const n=await pcPrompt("新しいパスコード（数字4桁）");if(n===null)return;
+    const c=await pcPrompt("もう一度入力");if(c===null)return;
+    if(c!==n){toast("入力が一致しません");return}
+    await newPc(n);toast("パスコードを設定しました")}};
+
 let from="A";
 function openMemo(m,edit){
   from=$("D").classList.contains("on")?"D":"A";
-  cur={...m};orig=JSON.stringify([cur.title,cur.body,cur.color]);
+  cur={...m};orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);
   $("ttl").value=cur.title;$("bd").value=cur.body;showDates();document.querySelectorAll(".bDel").forEach(b=>b.style.display=cur.id?"":"none");
-  setEdit(edit);applyColor();show("B");
+  setEdit(edit);applyColor();updLock();show("B");
 }
 function setEdit(on){
   editing=on;
@@ -311,17 +375,18 @@ function setEdit(on){
   if(on)$("bd").focus();else{$("ttl").blur();$("bd").blur()}
 }
 function applyColor(){$("cbar").style.background=cur.color;$("ttl").style.background="color-mix(in srgb,"+cur.color+" 16%,#0d0d0d)";$("dts").style.background="color-mix(in srgb,"+cur.color+" 9%,#0d0d0d)"}
-function dirty(){return JSON.stringify([$("ttl").value,$("bd").value,cur.color])!==orig}
+function dirty(){return JSON.stringify([$("ttl").value,$("bd").value,cur.color,!!cur.locked])!==orig}
 function home(){renderList();if(from==="D"){doSearch();show("D")}else show("A")}
 
 $("bPen").onclick=()=>setEdit(true);
 $("bColor").onclick=()=>{drawColors();show("C")};
-$("bOk").onclick=()=>{
+function commit(){
   cur.title=$("ttl").value;cur.body=$("bd").value;const now=Date.now();if(cur.id)cur.created=cr(cur);cur.updated=now;
   if(cur.id){const i=memos.findIndex(x=>x.id===cur.id);memos[i]=cur}
   else{cur.id=String(now)+Math.random().toString(36).slice(2,6);cur.created=now;memos.push(cur)}
   save();home();
-};
+}
+$("bOk").onclick=commit;
 function back(){if(editing&&dirty())$("dlg").classList.add("on");else home()}
 $("bBack1").onclick=back;$("bBack2").onclick=back;
 $("dNo").onclick=()=>$("dlg").classList.remove("on");
@@ -339,13 +404,13 @@ $("bBack3").onclick=()=>show("B");
 function doSearch(){
   const k=$("q").value.trim().toLowerCase(),r=$("res");
   if(!k){r.innerHTML="";return}
-  const f=memos.filter(m=>(m.title+"\n"+m.body).toLowerCase().includes(k)).sort((a,b)=>b.updated-a.updated);
+  const f=memos.filter(m=>!m.locked&&(m.title+"\n"+m.body).toLowerCase().includes(k)).sort((a,b)=>b.updated-a.updated);
   r.innerHTML=f.length?f.map(m=>`<div class="r" data-id="${m.id}"><i style="background:${m.color}"></i><span>${esc(m.title||"無題")}</span></div>`).join(""):`<div class="head">該当するメモがありません</div>`;
 }
 $("q").addEventListener("input",doSearch);
 $("search").onclick=()=>{$("q").value="";doSearch();show("D");$("q").focus()};
 $("sBack").onclick=()=>show("A");
-$("res").addEventListener("click",e=>{const c=e.target.closest(".r");if(!c)return;const m=memos.find(x=>x.id===c.dataset.id);if(m)openMemo(m,false)});
+$("res").addEventListener("click",async e=>{const c=e.target.closest(".r");if(!c)return;const m=memos.find(x=>x.id===c.dataset.id);if(m)await openGuard(m)});
 
 function updSort(){document.querySelectorAll("#sortMenu button").forEach(b=>b.classList.toggle("on",b.dataset.k===sortKey))}
 $("sortBtn").onclick=e=>{e.stopPropagation();$("sortMenu").classList.toggle("on")};
@@ -414,7 +479,7 @@ async function writeFile(text){
   const body="--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name:FILE,parents:[fid],mimeType:"text/plain"})+"\r\n--"+b+"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n"+text+"\r\n--"+b+"--";
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
-const pack=()=>({v:1,savedAt,memos});
+const pack=()=>({v:1,savedAt,memos,pc:PC});
 // ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
 const hasPw=()=>(ls("memo:pw")||"").length>=8;
 const KIT=200000,AAD=new TextEncoder().encode("memo-v1");
@@ -467,7 +532,7 @@ async function pull(){
       remote=d.o;plain=d.plain}
     prog(4,"完了");driveOK=true;let pushed=false;
     if(remote&&remote.savedAt>savedAt){
-      memos=remote.memos;savedAt=remote.savedAt;
+      memos=remote.memos;savedAt=remote.savedAt;if("pc" in remote)setPc(remote.pc||null);
       localSave();refreshUI();
       if(plain){await push();pushed=true}}
     else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
@@ -561,7 +626,7 @@ async function reqPersist(){
   }catch(e){t="確認できませんでした"}
   $("pst").textContent=t}
 // ---- 設定 / インポート・エクスポート
-$("setBtn").onclick=()=>{updInit();show("E")};
+$("setBtn").onclick=()=>{updInit();updPc();show("E")};
 $("eBack").onclick=()=>show("A");
 $("rInit").onclick=()=>{fillInit();show("I")};
 $("iBack").onclick=()=>{updInit();show("E")};
@@ -575,9 +640,10 @@ $("rDisp").onclick=()=>{document.querySelector('input[name=fsl][value="'+fsLv()+
 $("gBack").onclick=()=>{applyFs();show("E")};
 applyFs();
 
-const exportText=()=>JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),memos},null,1);
+const exportText=()=>JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),pc:PC,memos},null,1);
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("rExp").onclick=async()=>{
+  if(anyLocked()&&!await askPc("エクスポートするにはパスコードを入力"))return;
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=exportText();
   try{
     if(matchMedia("(pointer:coarse)").matches&&navigator.share&&navigator.canShare){
@@ -591,10 +657,10 @@ $("rExp").onclick=async()=>{
 $("rImp").onclick=()=>$("fp").click();
 function parseMemos(t){
   const j=JSON.parse(t.replace(/^﻿/,""));
-  const a=Array.isArray(j)?j:(j&&j.memos);
+  const a=Array.isArray(j)?j:(j&&j.memos);impPc=(!Array.isArray(j)&&j&&j.pc&&j.pc.s&&j.pc.h)?{s:String(j.pc.s),h:String(j.pc.h)}:null;
   if(!Array.isArray(a))throw 0;
   const now=Date.now(),seen=new Set();
-  return a.filter(m=>m&&typeof m==="object").map((m,i)=>({id:typeof m.id==="string"&&m.id?m.id:String(now)+i,title:String(m.title||""),body:String(m.body||""),color:typeof m.color==="string"&&m.color?m.color:COLORS[3],updated:+m.updated||now,created:+m.created||+m.updated||now})).filter(m=>!seen.has(m.id)&&seen.add(m.id));
+  return a.filter(m=>m&&typeof m==="object").map((m,i)=>({id:typeof m.id==="string"&&m.id?m.id:String(now)+i,title:String(m.title||""),body:String(m.body||""),color:typeof m.color==="string"&&m.color?m.color:COLORS[3],updated:+m.updated||now,created:+m.created||+m.updated||now,locked:m.locked===true})).filter(m=>!seen.has(m.id)&&seen.add(m.id));
 }
 $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   let list;
