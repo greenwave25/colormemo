@@ -20,11 +20,11 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;overflow:hidden;overscroll-behavior:none}
 .screen{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);display:none;flex-direction:column}
 .screen.on{display:flex}
-#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;align-content:start;
-grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 36px)/4)}
+#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;align-content:start;
+grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 42px)/4)}
 .cell{background:var(--cell);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .cell{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.cell.sel{outline:2px solid #0a84ff;outline-offset:0}
+.cell.sel{outline:4px solid #0a84ff;outline-offset:0}
 .cell.sel::after{content:"✓";position:absolute;right:5px;top:10px;width:22px;height:22px;border-radius:50%;background:#0a84ff;color:#fff;font-size:14px;text-align:center;line-height:22px}
 .sbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
 #q{flex:1;min-width:0;background:#1c1c1e;border:none;border-radius:10px;color:var(--fg);font-size:17px;padding:11px 14px;outline:none;font-family:inherit}
@@ -76,10 +76,10 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .row:active{background:#1a1a1a}
 .row small{display:block;color:var(--sub);font-size:12px;margin-top:4px}
 #eMsg{padding:16px 20px;color:var(--sub);font-size:14px;white-space:pre-line}
-#list.lv{display:flex;flex-direction:column;gap:6px}
+#list.lv{display:flex;flex-direction:column;gap:8px}
 .lv .cell{flex:none;height:52px;flex-direction:row;align-items:center}
 .lv .cell .c{width:8px;height:100%}
-.lv .cell .t{flex:1;min-width:0;font-size:17px;padding:0 12px}
+.lv .cell .t{flex:1;min-width:0;font-size:calc(17px + var(--d));padding:0 12px}
 .lv .cell .b{display:none}
 .lv .cell.sel::after{top:15px}
 #viewIco rect{fill:currentColor;stroke:none}
@@ -94,8 +94,17 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #selDel,.ib.bDel{color:#ff6b6b}
 #barEdit{gap:14px}
 .cell .c{height:5px;flex:none}
-.cell .t{font-size:16px;font-weight:700;padding:5px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cell .b{font-size:13px;color:var(--sub);padding:4px 7px;overflow:hidden;line-height:1.3;word-break:break-all;white-space:pre-wrap;flex:1}
+.cell .t{font-size:calc(16px + var(--d));font-weight:700;padding:5px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .b{font-size:calc(13px + var(--d));color:var(--sub);padding:4px 7px;overflow:hidden;line-height:1.3;word-break:break-all;white-space:pre-wrap;flex:1}
+:root{--d:0px}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg label{flex:1;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:#161616;font-size:16px}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:#0a84ff;color:#0a84ff;font-weight:700}
+.pv{margin-top:6px}
+.pv .cell{height:96px;width:46%;cursor:default}
+.pv .ttl2{font-size:calc(22px + var(--d));font-weight:700;margin-top:18px}
+.pv .ln{font-size:calc(18px + var(--d));line-height:calc(28px + var(--d)*1.5);border-bottom:1px dashed #333}
 .bar.obar{padding:0 12px;gap:8px}
 .obar button{flex:1;height:54px;padding:0;border-radius:8px;border:1px solid var(--line);background:#161616;color:var(--fg);font-size:16px;font-family:inherit}
 .bar{height:var(--bar);flex:none;display:flex;justify-content:center;align-items:center;gap:36px;border-top:1px solid var(--line);background:#000}
@@ -107,8 +116,8 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #cbar{order:0}#ttl{order:1}#dts{order:2}#bd{order:3}
 .ib svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.big svg{width:46px;height:46px}
-#ttl{background:none;border:none;color:var(--fg);font-size:22px;font-weight:700;padding:8px 16px 2px;flex:none;outline:none;width:100%;font-family:inherit}
-#bd{flex:1;border:none;color:var(--fg);font-size:18px;padding:14px 16px;outline:none;resize:none;width:100%;font-family:inherit;line-height:28px;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28'%3E%3Cline x1='0' y1='27.5' x2='4' y2='27.5' stroke='%23333'/%3E%3C/svg%3E");background-size:8px 28px;background-position:0 14px;background-attachment:local}
+#ttl{background:none;border:none;color:var(--fg);font-size:calc(22px + var(--d));font-weight:700;padding:8px 16px 2px;flex:none;outline:none;width:100%;font-family:inherit}
+#bd{flex:1;border:none;color:var(--fg);font-size:calc(18px + var(--d));padding:14px 16px;outline:none;resize:none;width:100%;font-family:inherit;line-height:calc(28px + var(--d)*1.5);background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28'%3E%3Cline x1='0' y1='27.5' x2='4' y2='27.5' stroke='%23333'/%3E%3C/svg%3E");background-size:8px calc(28px + var(--d)*1.5);background-position:0 calc(14px + var(--d)*.75);background-attachment:local}
 #cbar{height:6px;flex:none}
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid transparent}
@@ -159,6 +168,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
   <div class="head">設定</div>
   <div class="form">
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
+    <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
@@ -180,6 +190,21 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
     <button class="sbtn" id="rebuildBtn" type="button">ドライブのデータを作り直す<small>合言葉を変えたときや、忘れたときに、この端末のメモと今の合言葉でドライブを上書きします</small></button>
   </div>
   <div class="bar obar"><button id="iBack">戻る</button></div>
+</section>
+
+<section class="screen" id="G">
+  <div class="head">画面設定</div>
+  <div class="form">
+    <label class="f fh">文字サイズ<small>（メモ画面・一覧のマス内）</small></label>
+    <div class="seg" id="fsSeg"></div>
+    <label class="f fh">プレビュー</label>
+    <div class="pv">
+      <div class="cell" style="width:46%"><div class="c" style="background:#ffd60a"></div><div class="t">サンプル</div><div class="b">メモの内容が表示されます</div></div>
+      <div class="ttl2">タイトルのサンプル</div>
+      <div class="ln">本文のサンプル</div>
+    </div>
+  </div>
+  <div class="bar obar"><button id="gBack">戻る</button></div>
 </section>
 
 <input type="file" id="fp" accept=".json,.dat,.txt,application/json,text/plain" hidden>
@@ -331,18 +356,20 @@ updSort();
 load();renderList();
 let impData=null;
 const toast=t=>{const e=$("ts");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",3500)};
-// ---- Googleドライブ同期（マイドライブ / WebApp / ColorMemo / メモ.dat）
+// ---- Googleドライブ同期（マイドライブ / WebApp / ColorMemo / アカウント名(@まで) / ColorMemo.Dat）
 const CLIENT_ID="456676041228-c3u25urlk3a7ej8hi5u7omiihu9j292l.apps.googleusercontent.com";
 const SCOPE="https://www.googleapis.com/auth/drive.file";
-const DIRS=["WebApp","ColorMemo"],FILE="メモ.dat";
+const FILE="ColorMemo.Dat";
+const acctDir=()=>acct.split("@")[0].trim().toLowerCase().replace(/[\\\/]/g,"_");
+const dirs=()=>["WebApp","ColorMemo",acctDir()];
 const API="https://www.googleapis.com/drive/v3/files",UP="https://www.googleapis.com/upload/drive/v3/files";
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 let acct=ls("memo:acct")||"";
 let savedAt=+ls(TS)||Math.max(0,...memos.map(m=>m.updated||0));
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
 function localSave(){ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
-const SMAP={off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うため、ドライブのデータを読めません","設定"]};
-const STXT={off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",badpw:"合言葉不一致",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
+const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うため、ドライブのデータを読めません","設定"]};
+const STXT={noacct:"アカウント未設定",off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",badpw:"合言葉不一致",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
 function prog(n,t){showLoad(t,PG[n])}
@@ -371,11 +398,11 @@ async function gf(url,opt){
 const qs=q=>API+"?spaces=drive&pageSize=10&fields="+encodeURIComponent("files(id,name,createdTime,modifiedTime)")+"&q="+encodeURIComponent(q);
 async function lst(q){const j=await (await gf(qs(q))).json();return j.files||[]}
 async function mkdir(name,parent){
-  const a=await lst("name = '"+name+"' and mimeType = 'application/vnd.google-apps.folder' and '"+parent+"' in parents and trashed = false");
+  const a=await lst("name = '"+name.replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"' and mimeType = 'application/vnd.google-apps.folder' and '"+parent+"' in parents and trashed = false");
   if(a.length)return a.sort((x,y)=>String(x.createdTime).localeCompare(String(y.createdTime)))[0].id;
   const r=await gf(API+"?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,mimeType:"application/vnd.google-apps.folder",parents:[parent]})});
   return (await r.json()).id}
-function ensure(){return ens||(ens=(async()=>{let q="root";for(const d of DIRS)q=await mkdir(d,q);fid=q;return q})().catch(e=>{ens=null;throw e}))}
+function ensure(){return ens||(ens=(async()=>{let q="root";for(const d of dirs())q=await mkdir(d,q);fid=q;return q})().catch(e=>{ens=null;throw e}))}
 const findFiles=async()=>(await lst("name = '"+FILE+"' and '"+fid+"' in parents and trashed = false")).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
 async function writeFile(text){
   await ensure();
@@ -456,6 +483,7 @@ async function fillAcct(){if(acct||!hasTok())return;
     const m=j&&j.user&&j.user.emailAddress;if(m){acct=m;ls("memo:acct",m)}}catch(e){}}
 async function connect(silent,gest){
   if(pulling||busy)return;
+  if(!acct){dstat("noacct");return}
   if(!hasPw()){dstat("nopw");return}
   try{if(!hasTok())await login(silent);await pull();await fillAcct()}
   catch(e){
@@ -487,6 +515,7 @@ function redirectLogin(){
   location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+q.toString())}
 function startDrive(){
   dstat("off");
+  if(!acct){dstat("noacct");return}
   if(!hasPw()){dstat("nopw");return}
   if(hasTok()){connect(true,false);return}
   if(ls("memo:rdp")==="1"){ls("memo:rdp",null);ls("memo:auto","");ls("memo:rdlast","Googleの画面から戻れませんでした（リダイレクトURIの設定を確認してください）。自動接続をオフにしました")}
@@ -498,7 +527,7 @@ function updInit(){
   const st=(id,v,u)=>{const e=$(id);e.textContent=v;e.className="iv"+(u?" unset":"")};
   st("iv1",ua?"⚠ 未設定":acct,ua);st("iv2",up?"⚠ 未設定":"設定済み",up);
   $("rInit").className="sbtn initbtn"+((ua||up)?" warn":"")}
-$("sbtn").onclick=()=>{if(ds==="nopw"||ds==="badpw"){fillInit();show("I");return}connect(false,false)};
+$("sbtn").onclick=()=>{if(ds==="nopw"||ds==="badpw"||ds==="noacct"){fillInit();show("I");return}connect(false,false)};
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("memo:acct",acct);
   tok=null;tokExp=0;ls("memo:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
   dstat("off");if(acct)arm();updInit();toast(acct?"アカウントを設定しました":"アカウントを解除しました")};
@@ -512,7 +541,7 @@ let rebuildMode=false;
 $("rebuildBtn").onclick=()=>{
   if(!hasPw()){toast("先に合言葉を設定してください");return}
   rebuildMode=true;
-  $("d2t").textContent="ドライブの「メモ.dat」を、この端末のメモと今の合言葉で上書きします。ドライブ側の今の内容は失われます。よろしいですか？";
+  $("d2t").textContent="ドライブの「ColorMemo.Dat」を、この端末のメモと今の合言葉で上書きします。ドライブ側の今の内容は失われます。よろしいですか？";
   $("d2Yes").textContent="上書きする";$("dlg2").classList.add("on")};
 async function rebuild(){
   if(busy||pulling)return;
@@ -536,6 +565,16 @@ $("setBtn").onclick=()=>{updInit();show("E")};
 $("eBack").onclick=()=>show("A");
 $("rInit").onclick=()=>{fillInit();show("I")};
 $("iBack").onclick=()=>{updInit();show("E")};
+// ---- 画面設定（文字サイズ）
+const FS_L=["1（標準）","2","3","4","5（最大）"];
+const fsLv=()=>{const v=parseInt(ls("memo:fs"),10);return v>=0&&v<=4?v:0};
+function applyFs(){document.documentElement.style.setProperty("--d",(fsLv()*2)+"px");const e=$("dv1");if(e)e.textContent=FS_L[fsLv()]}
+$("fsSeg").innerHTML=[0,1,2,3,4].map(i=>'<label><input type="radio" name="fsl" value="'+i+'"><span>'+(i+1)+'</span></label>').join("");
+$("fsSeg").onchange=e=>{ls("memo:fs",e.target.value);applyFs()};
+$("rDisp").onclick=()=>{document.querySelector('input[name=fsl][value="'+fsLv()+'"]').checked=true;show("G")};
+$("gBack").onclick=()=>{applyFs();show("E")};
+applyFs();
+
 const exportText=()=>JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),memos},null,1);
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("rExp").onclick=async()=>{
