@@ -107,7 +107,8 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .pv .ln{font-size:calc(18px + var(--d));line-height:calc(28px + var(--d)*1.5);border-bottom:1px dashed #333}
 .cell.lk .lkc{flex:1;display:flex;align-items:center;justify-content:center}
 .cell.lk .lkc svg{width:34px;height:34px;stroke:#c8c8cc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lv .cell.lk .lkc{justify-content:center}
+.lv .cell.lk .lkc{flex:none;padding-right:12px}
+.lv .cell.lk .lkc svg{width:22px;height:22px}
 #pcd{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:30}
 #pcd.on{display:flex}
 #pcd>div{background:#1c1c1e;border-radius:14px;padding:22px;width:290px;text-align:center}
@@ -165,11 +166,11 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
   <div class="bar" id="barEdit">
     <button class="ib" id="bColor" aria-label="色設定"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
     <button class="ib" id="bOk" aria-label="確定"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
-    <button class="ib" id="bLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bBack1" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button>
   </div>
   <div class="bar" id="barView">
+    <button class="ib" id="bLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <button class="ib" id="bPen" aria-label="編集"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button>
     <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bBack2" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button>
@@ -269,7 +270,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function renderList(){
   const l=$("list");
   const sorted=sortMemos();
-  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
+  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
 let selMode=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
@@ -342,8 +343,9 @@ function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設�
 $("bLock").onclick=async()=>{
   if(!PC){toast("設定画面でパスコードを設定してください");return}
   if(!await askPc(cur.locked?"パスコードを入力（ロックを解除）":"パスコードを入力（このメモをロック）"))return;
-  if(cur.locked){cur.locked=false;updLock();toast("ロックを解除しました（確定で保存されます）")}
-  else{cur.locked=true;commit()}};
+  const i=memos.findIndex(x=>x.id===cur.id);if(i<0)return;
+  cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);save();updLock();
+  if(cur.locked){home();toast("メモをロックしました")}else toast("ロックを解除しました")};
 $("rPc").onclick=async()=>{
   if(PC){
     if(!await askPc("現在のパスコードを入力"))return;
@@ -404,7 +406,7 @@ $("bBack3").onclick=()=>show("B");
 function doSearch(){
   const k=$("q").value.trim().toLowerCase(),r=$("res");
   if(!k){r.innerHTML="";return}
-  const f=memos.filter(m=>!m.locked&&(m.title+"\n"+m.body).toLowerCase().includes(k)).sort((a,b)=>b.updated-a.updated);
+  const f=memos.filter(m=>(m.locked?m.title:(m.title+"\n"+m.body)).toLowerCase().includes(k)).sort((a,b)=>b.updated-a.updated);
   r.innerHTML=f.length?f.map(m=>`<div class="r" data-id="${m.id}"><i style="background:${m.color}"></i><span>${esc(m.title||"無題")}</span></div>`).join(""):`<div class="head">該当するメモがありません</div>`;
 }
 $("q").addEventListener("input",doSearch);
