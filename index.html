@@ -384,6 +384,20 @@ function applyColor(){$("cbar").style.background=cur.color;$("ttl").style.backgr
 function dirty(){return JSON.stringify([$("ttl").value,$("bd").value,cur.color,!!cur.locked])!==orig}
 function home(){renderList();if(from==="D"){doSearch();show("D")}else show("A")}
 
+
+// タイトル欄: Enterで内容欄へ移動／改行を含む貼り付けはタイトルと内容に振り分け
+$("ttl").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const b=$("bd");b.focus();b.setSelectionRange(0,0)}});
+$("ttl").addEventListener("paste",e=>{
+  if(!editing)return;
+  const t=((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\r\n?/g,"\n");
+  const i=t.indexOf("\n");if(i<0)return;
+  e.preventDefault();
+  const first=t.slice(0,i),rest=t.slice(i+1),el=$("ttl"),s=el.selectionStart,en=el.selectionEnd;
+  el.value=(el.value.slice(0,s)+first+el.value.slice(en)).slice(0,100);
+  const b=$("bd"),old=b.value;
+  b.value=rest+(old&&rest&&!rest.endsWith("\n")?"\n":"")+old;
+  b.focus();b.setSelectionRange(rest.length,rest.length)});
 $("bPen").onclick=()=>setEdit(true);
 $("bColor").onclick=()=>{drawColors();show("C")};
 function commit(){
