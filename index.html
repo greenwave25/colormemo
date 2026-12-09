@@ -127,7 +127,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .ib:active{background:#222}
 #barEdit,#barView{order:-1;height:56px;border-top:none;border-bottom:1px solid var(--line)}
 #barEdit .ib,#barView .ib{height:48px}
-#cbar{order:0}#ttl{order:1}#dts{order:2}#bd{order:3}
+#cbar{order:0}#dts{order:1}#ttl{order:2}#bd{order:3}
 .ib svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib.big svg{width:46px;height:46px}
 #ttl{background:none;border:none;color:var(--fg);font-size:calc(22px + var(--d));font-weight:700;padding:8px 16px 2px;flex:none;outline:none;width:100%;font-family:inherit}
@@ -325,7 +325,7 @@ async function hashPc(code,salt){
 function pcPrompt(title,o){return new Promise(res=>{
   const box=$("pcd"),inp=$("pcIn");$("pcT").textContent=title;inp.value="";box.classList.add("on");setTimeout(()=>inp.focus(),50);
   const done=v=>{box.classList.remove("on");inp.blur();inp.onkeydown=null;$("pcOk").onclick=null;$("pcNo").onclick=null;res(v)};
-  const ok=()=>{const v=inp.value;if(/^\d{4}$/.test(v)||(o&&o.empty&&v===""))done(v);else toast("4桁の数字で入力","err")};
+  const ok=()=>{const v=inp.value;if(/^\d{4}$/.test(v)||(o&&o.empty&&v===""))done(v);else toast("4桁の数字で入力してください","err")};
   inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,"")};
   inp.onkeydown=e=>{if(e.key==="Enter")ok()};
   $("pcOk").onclick=ok;$("pcNo").onclick=()=>done(null)})}
@@ -343,7 +343,7 @@ async function openGuard(m){
 function updLock(){const b=$("bLock");if(b)b.setAttribute("aria-label",cur&&cur.locked?"ロック解除":"ロック")}
 function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設定"}
 $("bLock").onclick=async()=>{
-  if(!PC){toast("パスコード未設定","err");return}
+  if(!PC){toast("パスコードが未設定です","err");return}
   const i=memos.findIndex(x=>x.id===cur.id);if(i<0)return;
   cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);save();updLock();
   if(cur.locked){home()}};
@@ -352,16 +352,16 @@ $("rPc").onclick=async()=>{
     if(!await askPc("パスコード入力"))return;
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
     if(n===null)return;
-    if(n===""){if(anyLocked()){toast("ロック済みメモあり","err");return}
-      setPc(null);save();toast("パスコードを解除","ok");return}
+    if(n===""){if(anyLocked()){toast("ロック済みのメモがあります","err");return}
+      setPc(null);save();toast("パスコードを解除しました","ok");return}
     const c=await pcPrompt("再入力");if(c===null)return;
     if(c!==n){toast("入力が一致しません","err");return}
-    await newPc(n);toast("パスコードを変更","ok")}
+    await newPc(n);toast("パスコードを変更しました","ok")}
   else{
     const n=await pcPrompt("新しいパスコード");if(n===null)return;
     const c=await pcPrompt("再入力");if(c===null)return;
     if(c!==n){toast("入力が一致しません","err");return}
-    await newPc(n);toast("パスコードを設定","ok")}};
+    await newPc(n);toast("パスコードを設定しました","ok")}};
 
 let from="A";
 function openMemo(m,edit){
@@ -598,16 +598,16 @@ function updInit(){
 $("sbtn").onclick=()=>{if(ds==="nopw"||ds==="badpw"||ds==="noacct"){fillInit();show("I");return}connect(false,false)};
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("memo:acct",acct);
   tok=null;tokExp=0;ls("memo:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
-  dstat("off");if(acct)arm();updInit();toast(acct?"アカウント設定":"アカウント解除","ok")};
-$("autoR").onchange=()=>{ls("memo:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("memo:rdp",null);ls("memo:rdt",null)}toast($("autoR").checked?"自動接続オン":"自動接続オフ","ok")};
+  dstat("off");if(acct)arm();updInit();toast(acct?"アカウントを設定しました":"アカウントを解除しました","ok")};
+$("autoR").onchange=()=>{ls("memo:auto",$("autoR").checked?"1":"");if($("autoR").checked){ls("memo:rdp",null);ls("memo:rdt",null)}toast($("autoR").checked?"自動接続をオンにしました":"自動接続をオフにしました","ok")};
 $("epw").onchange=()=>{const v=$("epw").value;
-  if(v!==""&&v.length<8){toast("合言葉は8文字以上","err");$("epw").value=ls("memo:pw")||"";return}
+  if(v!==""&&v.length<8){toast("合言葉は8文字以上にしてください","err");$("epw").value=ls("memo:pw")||"";return}
   ls("memo:pw",v||null);wsalt=null;ckey=null;cid="";
   driveOK=false;dstat(v?"off":"nopw");if(v)arm();updInit();
-  toast(v?"合言葉を設定":"合言葉を解除","ok")};
+  toast(v?"合言葉を設定しました":"合言葉を解除しました","ok")};
 let rebuildMode=false;
 $("rebuildBtn").onclick=()=>{
-  if(!hasPw()){toast("合言葉未設定","err");return}
+  if(!hasPw()){toast("合言葉が未設定です","err");return}
   rebuildMode=true;
   $("d2t").textContent="ドライブの「ColorMemo.Dat」を、この端末のメモと今の合言葉で上書きします。ドライブ側の今の内容は失われます。よろしいですか？";
   $("d2Yes").textContent="上書きする";$("dlg2").classList.add("on")};
@@ -617,7 +617,7 @@ async function rebuild(){
     if(!hasTok())await login(false);
     busy=true;dstat("syncing");await ensure();wsalt=null;
     if(!savedAt)savedAt=Date.now();
-    await writeFile(await encText(pack()));driveOK=true;dstat("synced");toast("作り直しました","ok")}
+    await writeFile(await encText(pack()));driveOK=true;dstat("synced");toast("ドライブを作り直しました","ok")}
   catch(e){dstat(derr(e))}
   busy=false}
 async function reqPersist(){
@@ -655,7 +655,7 @@ $("rExp").onclick=async()=>{
     dlFile(body,name);toast("エクスポートしました","ok")}
   catch(e){
     if(e&&e.name==="AbortError")return;
-    try{dlFile(body,name);toast("エクスポートしました","ok")}catch(e2){toast("エクスポート失敗","err")}}
+    try{dlFile(body,name);toast("エクスポートしました","ok")}catch(e2){toast("エクスポートに失敗しました","err")}}
 };
 $("rImp").onclick=()=>$("fp").click();
 function parseMemos(t){
@@ -667,8 +667,8 @@ function parseMemos(t){
 }
 $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   let list;
-  try{list=parseMemos(await f.text())}catch(x){toast("読み込めません","err");return}
-  if(!list.length){toast("メモがありません","err");return}
+  try{list=parseMemos(await f.text())}catch(x){toast("読み込めないファイルです","err");return}
+  if(!list.length){toast("取り込めるメモがありません","err");return}
   impData=list;
   $("d2t").textContent="現在のメモ（"+memos.length+"件）をすべて削除し、取り込む内容（"+list.length+"件）に置き換えます。よろしいですか？";
   $("d2Yes").textContent="置き換える";$("dlg2").classList.add("on")};
