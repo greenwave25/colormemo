@@ -119,6 +119,8 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #pcd .pb2{display:flex;gap:10px;margin-top:16px}
 #pcd .pb2 button{flex:1;font-size:16px;padding:12px 0;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);font-family:inherit}
 #pcd .pb2 #pcOk{background:#0a84ff;color:#fff;font-weight:700}
+#pcFg{display:none;margin:16px auto 0;background:none;border:none;color:#8e8e93;text-decoration:underline;font-size:13px;font-family:inherit;padding:6px}
+#pcd.rs #pcOk{background:#ff453a}
 *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .bar.obar{padding:0 12px;gap:8px}
@@ -242,7 +244,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div id="load"><div><p id="loadMsg"></p><div class="pb"><i id="loadBar"></i></div><small id="loadPct"></small></div></div>
 <div id="dlg"><div><p>編集内容が保存されていません。<br>破棄して戻りますか？</p><button id="dNo">編集に戻る</button><button class="d" id="dYes">破棄</button></div></div>
 
-<div id="pcd"><div><p id="pcT"></p><input id="pcIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="pb2"><button id="pcNo">キャンセル</button><button id="pcOk">OK</button></div></div></div>
+<div id="pcd"><div><p id="pcT"></p><input id="pcIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="pb2"><button id="pcNo">キャンセル</button><button id="pcOk">OK</button></div><button id="pcFg" type="button">パスコードを忘れた場合</button></div></div>
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="dlg2"><div><p id="d2t"></p><button id="d2No">キャンセル</button><button class="d" id="d2Yes">削除</button></div></div>
@@ -327,16 +329,25 @@ async function hashPc(code,salt){
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:100000},k,256);
   return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 function pcPrompt(title,o){return new Promise(res=>{
-  const box=$("pcd"),inp=$("pcIn");$("pcT").textContent=title;inp.value="";box.classList.add("on");setTimeout(()=>inp.focus(),50);
-  const done=v=>{box.classList.remove("on");inp.blur();inp.onkeydown=null;$("pcOk").onclick=null;$("pcNo").onclick=null;res(v)};
-  const ok=()=>{const v=inp.value;if(/^\d{4}$/.test(v)||(o&&o.empty&&v===""))done(v);else toast("4桁の数字で入力してください","err")};
+  const box=$("pcd"),inp=$("pcIn"),fg=$("pcFg");
+  const setMode=m=>{
+    if(m){const n=memos.filter(x=>x.locked).length;
+      $("pcT").textContent=(n?"ロック済みのメモ（"+n+"件）をすべて削除し、":"")+"パスコードを初期化します。よろしいですか？";
+      inp.style.display="none";fg.style.display="none";$("pcOk").textContent="初期化";box.classList.add("rs");box.dataset.m="1"}
+    else{$("pcT").textContent=title;inp.style.display="";fg.style.display=(o&&o.forgot)?"block":"none";$("pcOk").textContent="OK";box.classList.remove("rs");box.dataset.m=""}};
+  inp.value="";setMode(0);box.classList.add("on");setTimeout(()=>inp.focus(),50);
+  const done=v=>{box.classList.remove("on");inp.blur();inp.onkeydown=null;$("pcOk").onclick=null;$("pcNo").onclick=null;fg.onclick=null;setMode(0);fg.style.display="none";res(v)};
+  const ok=()=>{if(box.dataset.m){done("RESET");return}const v=inp.value;if(/^\d{4}$/.test(v)||(o&&o.empty&&v===""))done(v);else toast("4桁の数字で入力してください","err")};
   inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,"")};
   inp.onkeydown=e=>{if(e.key==="Enter")ok()};
-  $("pcOk").onclick=ok;$("pcNo").onclick=()=>done(null)})}
+  fg.onclick=()=>setMode(1);
+  $("pcOk").onclick=ok;$("pcNo").onclick=()=>{if(box.dataset.m){setMode(0);setTimeout(()=>inp.focus(),50)}else done(null)}})}
 async function askPc(msg){
   if(!PC)return true;
   for(;;){
-    const v=await pcPrompt(msg);if(v===null)return false;
+    const v=await pcPrompt(msg,{forgot:true});if(v===null)return false;
+    if(v==="RESET"){
+      memos=memos.filter(m=>!m.locked);setPc(null);save();exitSel();renderList();toast("パスコードを初期化しました","ok");return false}
     if(await hashPc(v,PC.s)===PC.h)return true;
     toast("パスコードが違います","err")}}
 async function newPc(n){const s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");
