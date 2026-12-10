@@ -188,7 +188,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <div class="form">
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
-    <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末でロックしたメモのロックも解除されるのでご注意ください。</small></button>
+    <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末のパスコードも未設定に戻り、ロックしたメモのロックも解除されるのでご注意ください。</small></button>
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
@@ -322,7 +322,9 @@ $("add").onclick=()=>openMemo({id:null,title:"",body:"",color:COLORS[3]},true);
 // ---- パスコードロック
 let PC=null,lastPc="";
 try{PC=JSON.parse(localStorage.getItem("memo:pc")||"null")}catch(e){PC=null}
-function setPc(o){PC=(o&&o.s&&o.h)?o:null;try{if(PC)localStorage.setItem("memo:pc",JSON.stringify(PC));else localStorage.removeItem("memo:pc")}catch(e){}updPc()}
+let pcAt=0;try{pcAt=+localStorage.getItem("memo:pcat")||0}catch(e){}
+function setPc(o,at){PC=(o&&o.s&&o.h)?o:null;pcAt=at!==undefined?at:Date.now();try{if(PC)localStorage.setItem("memo:pc",JSON.stringify(PC));else localStorage.removeItem("memo:pc");localStorage.setItem("memo:pcat",String(pcAt))}catch(e){}updPc()}
+if(PC&&!pcAt){pcAt=Date.now();try{localStorage.setItem("memo:pcat",String(pcAt))}catch(e){}}
 const anyLocked=()=>memos.some(m=>m.locked);
 async function hashPc(code,salt){
   const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
@@ -528,7 +530,7 @@ async function writeFile(text){
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
 const acctKey=()=>(acct||"").trim().toLowerCase();
-const pack=()=>({v:1,savedAt,acct:acctKey(),memos});
+const pack=()=>({v:1,savedAt,acct:acctKey(),memos,pc:PC,pcAt});
 // ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
 const hasPw=()=>(ls("memo:pw")||"").length>=8;
 const KIT=200000,AAD=new TextEncoder().encode("memo-v1");
@@ -580,13 +582,18 @@ async function pull(){
       if(d.bad){dstat("badpw");return}
       if(d.o.acct!==acctKey()){dstat("acctdiff");askRebuildAcct();return}
       remote=d.o;plain=d.plain}
-    prog(4,"完了");driveOK=true;let pushed=false;
+    prog(4,"完了");driveOK=true;let pushed=false,needPush=false;
+    if(remote){const rat=+remote.pcAt||0;
+      if(rat>pcAt){const rp=(remote.pc&&remote.pc.s&&remote.pc.h)?{s:String(remote.pc.s),h:String(remote.pc.h)}:null;
+        setPc(rp,rat);if(!rp){memos.forEach(m=>{m.locked=false});localSave();refreshUI()}}
+      else if(pcAt>rat)needPush=true}
     if(remote&&remote.savedAt>savedAt){
       memos=remote.memos;savedAt=remote.savedAt;
       localSave();refreshUI();
       if(plain){await push();pushed=true}}
     else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
       if(!savedAt)savedAt=Date.now();localSave();await push();pushed=true}
+    if(!pushed&&needPush){await push();pushed=true}
     if(!pushed)dstat("synced")}
   catch(e){dstat(derr(e))}
   finally{pulling=false;hideLoad()}}
