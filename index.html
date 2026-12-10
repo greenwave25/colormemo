@@ -160,6 +160,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
   <div class="bar" id="selBar" style="display:none">
     <button class="ib" id="selCancel" aria-label="キャンセル"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="ib" id="selLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <button class="ib" id="selDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
   </div>
 </section>
@@ -286,6 +287,8 @@ function updSel(){
   $("selBar").style.display=selMode?"flex":"none";
   $("selDel").setAttribute("aria-label","削除("+sel.size+")");
   $("selDel").disabled=!sel.size;
+  $("selLock").setAttribute("aria-label","ロック("+sel.size+")");
+  $("selLock").disabled=!sel.size;
   document.querySelectorAll(".cell").forEach(c=>c.classList.toggle("sel",sel.has(c.dataset.id)));
 }
 function exitSel(){selMode=false;sel.clear();updSel()}
@@ -307,6 +310,9 @@ L.addEventListener("click",async e=>{
   const m=memos.find(x=>x.id===id);if(m)await openGuard(m);
 });
 $("selCancel").onclick=exitSel;
+$("selLock").onclick=()=>{if(!sel.size)return;
+  if(!PC){toast("パスコードが未設定です","err");return}
+  memos.forEach(m=>{if(sel.has(m.id))m.locked=true});save();exitSel();renderList()};
 $("selDel").onclick=async()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
 let delCur=false;
 document.querySelectorAll(".bDel").forEach(b=>b.onclick=()=>{$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
