@@ -20,11 +20,12 @@
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;overflow:hidden;overscroll-behavior:none}
 .screen{position:fixed;inset:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);display:none;flex-direction:column}
 .screen.on{display:flex}
-#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;align-content:start;
+#list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;align-content:start;
 grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 42px)/4)}
 .cell{background:var(--cell);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .cell{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.cell.sel{outline:4px solid #0a84ff;outline-offset:0}
+#list.selmode .cell:not(.sel){opacity:.6}
+.cell{transition:opacity .12s}
 .cell.sel::after{content:"✓";position:absolute;right:5px;top:10px;width:22px;height:22px;border-radius:50%;background:#0a84ff;color:#fff;font-size:14px;text-align:center;line-height:22px}
 .sbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
 #q{flex:1;min-width:0;background:#1c1c1e;border:none;border-radius:10px;color:var(--fg);font-size:17px;padding:11px 14px;outline:none;font-family:inherit}
@@ -293,7 +294,9 @@ function updSel(){
   $("selUnlock").setAttribute("aria-label","ロック解除("+sel.size+")");
   $("selLock").style.display=$("selDel").style.display=selU?"none":"";
   $("selUnlock").style.display=selU?"":"none";
-  document.querySelectorAll(".cell").forEach(c=>c.classList.toggle("sel",sel.has(c.dataset.id)));
+  $("list").classList.toggle("selmode",selMode);
+  document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
+    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?42:16)+"%,#0d0d0d)"});
 }
 function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
