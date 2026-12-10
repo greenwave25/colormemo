@@ -280,7 +280,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function renderList(){
   const l=$("list");
   const sorted=sortMemos();
-  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 11%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 11%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
+  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
 let selMode=false,selU=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
@@ -296,7 +296,7 @@ function updSel(){
   $("selUnlock").style.display=selU?"":"none";
   $("list").classList.toggle("selmode",selMode);
   document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
-    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?32:11)+"%,#0d0d0d)"});
+    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?26:16)+"%,#0d0d0d)"});
 }
 function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
