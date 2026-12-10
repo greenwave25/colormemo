@@ -24,7 +24,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 42px)/4)}
 .cell{background:var(--cell);border:.5px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .cell{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#list.selmode .cell:not(.sel){opacity:.6}
+#list.selmode .cell:not(.sel){opacity:.75}
 .cell{transition:opacity .12s}
 .cell.sel::after{content:"✓";position:absolute;right:5px;top:10px;width:22px;height:22px;border-radius:50%;background:#0a84ff;color:#fff;font-size:14px;text-align:center;line-height:22px}
 .sbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
@@ -296,7 +296,7 @@ function updSel(){
   $("selUnlock").style.display=selU?"":"none";
   $("list").classList.toggle("selmode",selMode);
   document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
-    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?26:16)+"%,#0d0d0d)"});
+    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?22:16)+"%,#0d0d0d)"});
 }
 function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
