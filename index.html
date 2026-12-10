@@ -296,7 +296,7 @@ function updSel(){
   $("selUnlock").style.display=selU?"":"none";
   $("list").classList.toggle("selmode",selMode);
   document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
-    const col=c.querySelector(".c");if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?22:16)+"%,#0d0d0d)"});
+    const col=c.querySelector(".c");if(col)c.style.outline=on?"1px solid "+col.style.background:"";if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?22:16)+"%,#0d0d0d)"});
 }
 function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
