@@ -655,8 +655,8 @@ $("rebuildBtn").onclick=()=>{
 function askRebuildAcct(){
   if($("dlg2").classList.contains("on"))return;
   rebuildMode=true;
-  $("d2t").textContent="Googleに保存されているデータは、別のアカウントのものです。\nこの端末のメモの内容でデータを再作成（上書き）しますか？";
-  $("d2Yes").textContent="再作成する";$("dlg2").classList.add("on")}
+  $("d2t").textContent="データ不整合を検知しました。\n現在のメモの内容でデータを再作成しますか？";
+  $("d2Yes").textContent="はい";$("dlg2").classList.add("on")}
 async function rebuild(){
   if(busy||pulling)return;
   try{
