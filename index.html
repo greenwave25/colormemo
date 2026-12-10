@@ -656,8 +656,8 @@ let rebuildMode=false;
 $("rebuildBtn").onclick=()=>{
   if(!hasPw()){toast("合言葉が未設定です","err");return}
   rebuildMode=true;
-  $("d2t").textContent="データを再作成します。よろしいですか？";
-  $("d2Yes").textContent="上書きする";$("dlg2").classList.add("on")};
+  $("d2t").textContent="データを再作成します。\nよろしいですか？";
+  $("d2Yes").textContent="はい";$("dlg2").classList.add("on")};
 function askRebuildAcct(){
   if($("dlg2").classList.contains("on"))return;
   rebuildMode=true;
