@@ -324,7 +324,7 @@ let PC=null,lastPc="";
 try{PC=JSON.parse(localStorage.getItem("memo:pc")||"null")}catch(e){PC=null}
 let pcAt=0;try{pcAt=+localStorage.getItem("memo:pcat")||0}catch(e){}
 function setPc(o,at){PC=(o&&o.s&&o.h)?o:null;pcAt=at!==undefined?at:Date.now();try{if(PC)localStorage.setItem("memo:pc",JSON.stringify(PC));else localStorage.removeItem("memo:pc");localStorage.setItem("memo:pcat",String(pcAt))}catch(e){}updPc()}
-if(PC&&!pcAt){pcAt=Date.now();try{localStorage.setItem("memo:pcat",String(pcAt))}catch(e){}}
+if(PC&&!pcAt){pcAt=1;try{localStorage.setItem("memo:pcat",String(pcAt))}catch(e){}}
 const anyLocked=()=>memos.some(m=>m.locked);
 async function hashPc(code,salt){
   const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveBits"]);
@@ -348,8 +348,14 @@ async function askPc(msg){
   if(!PC)return true;
   for(;;){
     const v=await pcPrompt(msg);if(v===null)return false;
-    if(await hashPc(v,PC.s)===PC.h){lastPc=v;return true}
+    if(await pcCheck(v)){lastPc=v;return true}
+    if(!PC)return true;
     toast("パスコードが違います","err")}}
+async function pcCheck(v){
+  if(!PC)return true;
+  if(await hashPc(v,PC.s)===PC.h)return true;
+  if(driveOK&&!pulling){await pull();if(!PC)return true;return await hashPc(v,PC.s)===PC.h}
+  return false}
 async function newPc(n){const s=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");
   setPc({s,h:await hashPc(n,s)});save()}
 async function pcKey(code,salt){
@@ -379,7 +385,8 @@ $("rPc").onclick=async()=>{
     for(;;){
       const v=await pcPrompt("パスコード入力");if(v===null)return;
       if(v==="0000"){setPc(null);memos.forEach(m=>{m.locked=false});save();renderList();toast("パスコードをリセットしました","ok");return}
-      if(await hashPc(v,PC.s)===PC.h)break;
+      if(await pcCheck(v))break;
+      if(!PC){toast("パスコードは未設定です","ok");return}
       toast("パスコードが違います","err")}
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
     if(n===null)return;
