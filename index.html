@@ -200,15 +200,15 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <section class="screen" id="I">
   <div class="head">初期設定</div>
   <div class="form">
-    <label class="f fh">Googleアカウント<small>（ドライブ連携用のメールアドレス）</small></label>
+    <label class="f fh">Googleアカウント<small>（Gmailメールアドレス）</small></label>
     <input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
-    <div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、ドライブには接続できません。</div>
+    <div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、Googleドライブに接続できません。</div>
     <label class="f" style="margin-top:10px"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
     <div class="hint" id="rdlast"></div>
     <label class="f fh">暗号化の合言葉<small>（8文字以上）</small></label>
-    <input type="password" id="epw" placeholder="ドライブに保存するメモの暗号化用" autocomplete="off" autocapitalize="off">
-    <div class="hint">ドライブ上のメモは、この合言葉で暗号化（AES-256）されます。合言葉はこの端末の中にだけ保存され、ドライブには送られません。別の端末で使うときは、同じ合言葉を入力してください。合言葉を忘れると、ドライブのメモは復元できません。</div>
-    <button class="sbtn" id="rebuildBtn" type="button">ドライブのデータを作り直す<small>合言葉やアカウントを変えたときや、合言葉を忘れたときに、この端末のメモと今の合言葉・アカウントでドライブを上書きします</small></button>
+    <input type="password" id="epw" autocomplete="off" autocapitalize="off">
+    <div class="hint">データはこの合言葉で暗号化（AES-256）されます。<br>他の端末を使用するときは、同じ合言葉を設定してください。</div>
+    <button class="sbtn" id="rebuildBtn" type="button">データ再作成<small>Googleアカウントや合言葉を変更したとき、合言葉を忘れたときにデータを作成し直します。</small></button>
   </div>
   <div class="bar obar"><button id="iBack">戻る</button></div>
 </section>
@@ -481,7 +481,7 @@ let acct=ls("memo:acct")||"";
 let savedAt=+ls(TS)||Math.max(0,...memos.map(m=>m.updated||0));
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
 function localSave(){ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
-const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["ドライブのデータを読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うため、ドライブのデータを読めません","設定"],acctdiff:["別のアカウントのデータです","再作成"]};
+const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["Googleドライブ上のデータが読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うためGoogleドライブ上のデータが読めません","設定"],acctdiff:["別のアカウントのデータです","再作成"]};
 const STXT={noacct:"アカウント未設定",off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",badpw:"合言葉不一致",acctdiff:"別アカウント",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
@@ -656,7 +656,7 @@ let rebuildMode=false;
 $("rebuildBtn").onclick=()=>{
   if(!hasPw()){toast("合言葉が未設定です","err");return}
   rebuildMode=true;
-  $("d2t").textContent="ドライブの「ColorMemo.Dat」を、この端末のメモと今の合言葉で上書きします。ドライブ側の今の内容は失われます。よろしいですか？";
+  $("d2t").textContent="データを再作成します。よろしいですか？";
   $("d2Yes").textContent="上書きする";$("dlg2").classList.add("on")};
 function askRebuildAcct(){
   if($("dlg2").classList.contains("on"))return;
@@ -669,7 +669,7 @@ async function rebuild(){
     if(!hasTok())await login(false);
     busy=true;dstat("syncing");await ensure();wsalt=null;
     if(!savedAt)savedAt=Date.now();
-    await writeFile(await encText(pack()));driveOK=true;dstat("synced");toast("ドライブを作り直しました","ok")}
+    await writeFile(await encText(pack()));driveOK=true;dstat("synced");toast("データを再作成しました","ok")}
   catch(e){dstat(derr(e))}
   busy=false}
 async function reqPersist(){
