@@ -160,6 +160,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
   <div class="bar" id="selBar" style="display:none">
     <button class="ib" id="selCancel" aria-label="キャンセル"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="ib" id="selUnlock" aria-label="ロック解除" style="display:none"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg></button>
     <button class="ib" id="selLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
     <button class="ib" id="selDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
   </div>
@@ -281,7 +282,7 @@ function renderList(){
   l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
-let selMode=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
+let selMode=false,selU=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
 function updSel(){
   $("addBar").style.display=selMode?"none":"flex";
   $("selBar").style.display=selMode?"flex":"none";
@@ -289,14 +290,17 @@ function updSel(){
   $("selDel").disabled=!sel.size;
   $("selLock").setAttribute("aria-label","ロック("+sel.size+")");
   $("selLock").disabled=!sel.size;
+  $("selUnlock").setAttribute("aria-label","ロック解除("+sel.size+")");
+  $("selLock").style.display=$("selDel").style.display=selU?"none":"";
+  $("selUnlock").style.display=selU?"":"none";
   document.querySelectorAll(".cell").forEach(c=>c.classList.toggle("sel",sel.has(c.dataset.id)));
 }
-function exitSel(){selMode=false;sel.clear();updSel()}
+function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
 L.addEventListener("pointerdown",e=>{
   const c=e.target.closest(".cell");if(!c)return;
   lpFired=false;sx=e.clientX;sy=e.clientY;clearTimeout(lpT);
-  lpT=setTimeout(()=>{lpFired=true;const lm=memos.find(x=>x.id===c.dataset.id);if(lm&&lm.locked){toast("ロックされています","err");return}selMode=true;sel.add(c.dataset.id);updSel();if(navigator.vibrate)navigator.vibrate(20)},500);
+  lpT=setTimeout(()=>{lpFired=true;const lm=memos.find(x=>x.id===c.dataset.id);selU=!!(lm&&lm.locked);selMode=true;sel.add(c.dataset.id);updSel();if(navigator.vibrate)navigator.vibrate(20)},500);
 });
 L.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
 ["pointerup","pointercancel","pointerleave"].forEach(t=>L.addEventListener(t,()=>clearTimeout(lpT)));
@@ -306,10 +310,13 @@ L.addEventListener("click",async e=>{
   const c=e.target.closest(".cell");if(!c)return;
   if(lpFired){lpFired=false;return}
   const id=c.dataset.id;
-  if(selMode){const sm=memos.find(x=>x.id===id);if(sm&&sm.locked){toast("ロックされています","err");return}sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)exitSel();else updSel();return}
+  if(selMode){const sm=memos.find(x=>x.id===id);if(!sm||!!sm.locked!==selU)return;sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)exitSel();else updSel();return}
   const m=memos.find(x=>x.id===id);if(m)await openGuard(m);
 });
 $("selCancel").onclick=exitSel;
+$("selUnlock").onclick=async()=>{if(!sel.size)return;
+  if(!await askPc("パスコード入力"))return;
+  memos.forEach(m=>{if(sel.has(m.id))m.locked=false});save();exitSel();renderList()};
 $("selLock").onclick=()=>{if(!sel.size)return;
   if(!PC){toast("パスコードが未設定です","err");return}
   memos.forEach(m=>{if(sel.has(m.id))m.locked=true});save();exitSel();renderList()};
