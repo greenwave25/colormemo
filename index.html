@@ -293,7 +293,7 @@ const L=$("list");
 L.addEventListener("pointerdown",e=>{
   const c=e.target.closest(".cell");if(!c)return;
   lpFired=false;sx=e.clientX;sy=e.clientY;clearTimeout(lpT);
-  lpT=setTimeout(()=>{lpFired=true;selMode=true;sel.add(c.dataset.id);updSel();if(navigator.vibrate)navigator.vibrate(20)},500);
+  lpT=setTimeout(()=>{lpFired=true;const lm=memos.find(x=>x.id===c.dataset.id);if(lm&&lm.locked){toast("ロックされています","err");return}selMode=true;sel.add(c.dataset.id);updSel();if(navigator.vibrate)navigator.vibrate(20)},500);
 });
 L.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
 ["pointerup","pointercancel","pointerleave"].forEach(t=>L.addEventListener(t,()=>clearTimeout(lpT)));
@@ -303,7 +303,7 @@ L.addEventListener("click",async e=>{
   const c=e.target.closest(".cell");if(!c)return;
   if(lpFired){lpFired=false;return}
   const id=c.dataset.id;
-  if(selMode){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)exitSel();else updSel();return}
+  if(selMode){const sm=memos.find(x=>x.id===id);if(sm&&sm.locked){toast("ロックされています","err");return}sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)exitSel();else updSel();return}
   const m=memos.find(x=>x.id===id);if(m)await openGuard(m);
 });
 $("selCancel").onclick=exitSel;
