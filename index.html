@@ -144,7 +144,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #dlg,#dlg2{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
 #dlg.on,#dlg2.on{display:flex}
 #dlg div,#dlg2 div{background:#1c1c1e;border-radius:14px;padding:22px;width:280px;text-align:center}
-#dlg p,#dlg2 p{margin:0 0 18px;font-size:15px}
+#dlg p,#dlg2 p{margin:0 0 18px;font-size:15px;white-space:pre-line}
 #dlg button,#dlg2 button{font-size:16px;padding:10px 16px;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);margin:0 4px}
 #dlg button.d,#dlg2 button.d{color:#ff6b6b}
 </style>
@@ -655,7 +655,7 @@ $("rebuildBtn").onclick=()=>{
 function askRebuildAcct(){
   if($("dlg2").classList.contains("on"))return;
   rebuildMode=true;
-  $("d2t").textContent="ドライブのデータは別のGoogleアカウントのものです。現在のアカウント用としてデータを再作成しますか？ドライブ側の今の内容は失われ、この端末のメモで置き換わります。";
+  $("d2t").textContent="Googleに保存されているデータは、別のアカウントのものです。\nこの端末のメモの内容でデータを再作成（上書き）しますか？";
   $("d2Yes").textContent="再作成する";$("dlg2").classList.add("on")}
 async function rebuild(){
   if(busy||pulling)return;
