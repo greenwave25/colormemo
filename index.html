@@ -188,7 +188,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <div class="form">
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
-    <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div></button>
+    <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、パスコードの入力で「0000」を入力すると、パスコードが未設定に戻り、すべてのロックが解除されます。</small></button>
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
@@ -374,16 +374,22 @@ $("bLock").onclick=async()=>{
   if(cur.locked){home()}};
 $("rPc").onclick=async()=>{
   if(PC){
-    if(!await askPc("パスコード入力"))return;
+    for(;;){
+      const v=await pcPrompt("パスコード入力");if(v===null)return;
+      if(v==="0000"){setPc(null);memos.forEach(m=>{m.locked=false});save();renderList();toast("パスコードをリセットしました","ok");return}
+      if(await hashPc(v,PC.s)===PC.h)break;
+      toast("パスコードが違います","err")}
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
     if(n===null)return;
     if(n===""){if(anyLocked()){toast("ロック済みのメモがあります","err");return}
       setPc(null);save();toast("パスコードを解除しました","ok");return}
+    if(n==="0000"){toast("0000は使えません","err");return}
     const c=await pcPrompt("再入力");if(c===null)return;
     if(c!==n){toast("入力が一致しません","err");return}
     await newPc(n);toast("パスコードを変更しました","ok")}
   else{
     const n=await pcPrompt("新しいパスコード");if(n===null)return;
+    if(n==="0000"){toast("0000は使えません","err");return}
     const c=await pcPrompt("再入力");if(c===null)return;
     if(c!==n){toast("入力が一致しません","err");return}
     await newPc(n);toast("パスコードを設定しました","ok")}};
