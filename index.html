@@ -65,7 +65,8 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #ts{display:none;position:fixed;left:50%;top:38%;bottom:auto;transform:translate(-50%,-50%);z-index:60;padding:14px 28px;border-radius:12px;font-size:16px;text-align:center;width:max-content;min-width:76%;max-width:96%;box-sizing:border-box;border:2px solid #4da3ff;background:#0a2540;color:#4da3ff;font-weight:600}
 #ts.err{border-color:#ffd60a;background:#3d3200;color:#ffd60a}
 #ts.ok{border-color:#4da3ff;background:#0a2540;color:#4da3ff}
-.top{display:flex;justify-content:flex-end;align-items:center;height:56px;padding:0 8px;flex:none}
+.top{display:flex;justify-content:flex-end;align-items:center;height:56px;padding:0 8px;flex:none;position:relative}
+#cnt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:34px;box-sizing:border-box;text-align:center;padding:4px 10px;border:1px solid var(--sub);border-radius:6px;font-size:15px;font-weight:600;color:var(--fg);line-height:1.2}
 .top .ib{height:48px}
 #sortMenu{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);background:#1c1c1e;border-radius:12px;display:none;flex-direction:column;overflow:hidden;z-index:8;min-width:150px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #sortMenu.on{display:flex}
@@ -155,8 +156,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 <section class="screen on" id="A">
   <div id="srow"><span id="smsg"></span><button id="sbtn"></button></div>
-  <div class="top"><button class="ib" id="viewBtn" aria-label="リスト"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
-  <div id="sortMenu"><button data-k="color">色</button><button data-k="created">作成日</button><button data-k="updated">変更日</button></div>
+  <div class="top"><div id="cnt">0</div><button class="ib" id="viewBtn" aria-label="リスト"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
+  <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated">変更日</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
   <div id="list"></div>
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
   <div class="bar" id="selBar" style="display:none">
@@ -266,6 +267,7 @@ function showDates(){$("dts").innerHTML=cur.id?"<span>作成 "+fmt(cr(cur))+"</s
 function sortMemos(){
   const a=[...memos];
   if(sortKey==="color")a.sort((x,y)=>COLORS.indexOf(x.color)-COLORS.indexOf(y.color)||y.updated-x.updated);
+  else if(sortKey==="title")a.sort((x,y)=>(x.title||"無題").localeCompare(y.title||"無題","ja")||y.updated-x.updated);
   else if(sortKey==="created")a.sort((x,y)=>cr(y)-cr(x));
   else a.sort((x,y)=>y.updated-x.updated);
   return a;
@@ -280,6 +282,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function renderList(){
   const l=$("list");
   const sorted=sortMemos();
+  $("cnt").textContent=memos.length;
   l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
