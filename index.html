@@ -427,7 +427,7 @@ function setEdit(on){
   $("ttl").readOnly=!on;$("bd").readOnly=!on;
   $("barEdit").style.display=on?"flex":"none";
   $("barView").style.display=on?"none":"flex";
-  if(on)$("bd").focus();else{$("ttl").blur();$("bd").blur()}
+  if(on){$("bd").focus({preventScroll:true});window.fitB&&window.fitB(900)}else{$("ttl").blur();$("bd").blur()}
 }
 function applyColor(){$("cbar").style.background=cur.color;$("ttl").style.background="color-mix(in srgb,"+cur.color+" 16%,#0d0d0d)";$("dts").style.background="color-mix(in srgb,"+cur.color+" 9%,#0d0d0d)"}
 function dirty(){return JSON.stringify([$("ttl").value,$("bd").value,cur.color,!!cur.locked])!==orig}
@@ -782,6 +782,8 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
     if(window.scrollX||window.scrollY)window.scrollTo(0,0);
     B.style.top=v.offsetTop+"px";B.style.bottom="auto";B.style.height=v.height+"px";
   }
+  window.fitB=function(ms){const t0=Date.now();(function f(){fit();if(Date.now()-t0<ms)requestAnimationFrame(f)})()};
+  B.addEventListener("focusin",()=>window.fitB(900));
   v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
   window.addEventListener("scroll",fit);
   B.addEventListener("touchmove",e=>{if(e.target.id!=="bd")e.preventDefault()},{passive:false});
