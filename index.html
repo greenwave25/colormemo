@@ -221,10 +221,10 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <div id="dts"></div>
   <textarea id="bd" placeholder="メモ"></textarea>
   <div class="bar" id="barEdit">
+    <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bColor" aria-label="色設定"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
     <button class="ib" id="bOkLk" aria-label="ロック確定"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M8.5 15.5l2.5 2.5 4.5-4.5"/></svg></button>
     <button class="ib" id="bOk" aria-label="確定"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
-    <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bBack1" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button>
   </div>
   <div class="bar" id="barView">
@@ -869,7 +869,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1657";
+const APP_VER="20261211.1757";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
