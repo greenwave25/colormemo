@@ -66,14 +66,33 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #ts.err{border-color:#ffd60a;background:#3d3200;color:#ffd60a}
 #ts.ok{border-color:#4da3ff;background:#0a2540;color:#4da3ff}
 .top{display:flex;justify-content:flex-end;align-items:center;height:56px;padding:0 8px;flex:none;position:relative}
-#cnt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:34px;box-sizing:border-box;text-align:center;padding:4px 10px;border:1px solid var(--sub);border-radius:6px;font-size:15px;font-weight:600;color:var(--fg);line-height:1.2}
+#cwrap{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;max-width:38%}
+#cname{font-size:14px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#cnt{flex:none;min-width:34px;box-sizing:border-box;text-align:center;padding:4px 10px;border:1px solid var(--sub);border-radius:6px;font-size:15px;font-weight:600;color:var(--fg);line-height:1.2}
 .top .ib{height:48px}
-#sortMenu{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);background:#1c1c1e;border-radius:12px;display:none;flex-direction:column;overflow:hidden;z-index:8;min-width:150px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
-#sortMenu.on{display:flex}
-#sortMenu button{background:none;border:none;color:var(--fg);font-size:16px;padding:14px 18px;text-align:left;font-family:inherit;border-bottom:1px solid #2c2c2e}
-#sortMenu button:last-child{border:none}
-#sortMenu button::before{content:"";display:inline-block;width:1.5em}
-#sortMenu button.on::before{content:"✓"}
+#sortMenu,#viewMenu,#fltMenu{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);background:#1c1c1e;border-radius:12px;display:none;flex-direction:column;overflow:hidden;z-index:8;min-width:150px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+#sortMenu.on,#viewMenu.on,#fltMenu.on{display:flex}
+#sortMenu button,#viewMenu button,#fltMenu button{background:none;border:none;color:var(--fg);font-size:16px;padding:14px 18px;text-align:left;font-family:inherit;border-bottom:1px solid #2c2c2e}
+#sortMenu button:last-child,#viewMenu button:last-child{border:none}
+#sortMenu button::before,#viewMenu button::before,#fltMenu button::before{content:"";display:inline-block;width:1.5em;flex:none}
+#sortMenu button.on::before,#viewMenu button.on::before,#fltMenu button.on::before{content:"✓"}
+#fltMenu{min-width:230px;max-height:calc(100dvh - 140px);overflow-y:auto;-webkit-user-select:none;user-select:none}
+#fltMenu button{display:flex;align-items:center;gap:10px;width:100%;-webkit-touch-callout:none}
+#fltMenu .dot{width:20px;height:20px;border-radius:50%;flex:none;border:2px solid transparent}
+#fltMenu .dot.all{border-color:var(--sub)}
+#fltMenu .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fltMenu .hn{padding:10px 18px;font-size:12px;color:var(--sub)}
+#fltBtn.on{color:var(--fcol)}
+#cnd{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
+#cnd.on{display:flex}
+#cnd .bx{background:#1c1c1e;border-radius:14px;padding:22px;width:300px}
+#cnd .tl{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;margin-bottom:14px}
+#cnd .tl i{width:22px;height:22px;border-radius:50%;flex:none}
+#cnd input{width:100%;font-size:18px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#000;color:var(--fg);outline:none;font-family:inherit}
+#cnd .ht{font-size:12px;color:var(--sub);margin:8px 0 16px}
+#cnd .bt{display:flex;gap:8px}
+#cnd .bt button{flex:1;font-size:16px;padding:12px 0;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);font-family:inherit}
+#cnd .bt #cnOk{background:#0a84ff;color:#fff;font-weight:700}
 #dts{font-size:13px;line-height:1.5;color:#e5e5e7;padding:3px 16px 1px;flex:none;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;border-top:1px solid #000;border-bottom:1px solid var(--line)}
 #dts:empty{display:none}
 .row{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--fg);font-size:18px;padding:18px 20px;font-family:inherit}
@@ -87,6 +106,19 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .lv .cell .b{display:none}
 .lv .cell.sel::after{top:15px}
 #viewIco rect{fill:currentColor;stroke:none}
+#fltIco{fill:none}
+#list.dv{display:flex;flex-direction:column;gap:8px}
+.dv .cell{flex:none;display:grid;grid-template-columns:8px 1fr;align-items:start}
+.dv .cell .c{grid-row:1/3;grid-column:1;height:100%}
+.dv .cell .t{grid-column:2;grid-row:1;margin:8px 12px 0;padding:0;font-size:calc(17px + var(--d))}
+.dv .cell .b{grid-column:2;grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;overflow:hidden;font-size:calc(14px + var(--d));line-height:1.4;padding:4px 12px 0;margin-bottom:10px;flex:none;white-space:pre-wrap;word-break:break-all}
+.dv .cell .b:empty{padding:0;margin-bottom:6px}
+.dv .cell.lk{grid-template-columns:8px 1fr auto;align-items:center}
+.dv .cell.lk .t{grid-row:1;margin:14px 12px}
+.dv .cell.lk .lkc{grid-column:3;grid-row:1;padding-right:12px;flex:none}
+.dv .cell.lk .lkc svg{width:22px;height:22px}
+.dv .cell.lk .c{grid-row:1}
+.dv .cell.sel::after{top:10px}
 #load{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:20}
 #load.on{display:flex}
 #load>div{background:#1c1c1e;border-radius:14px;padding:22px 26px;width:270px;text-align:center}
@@ -140,6 +172,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #bd{flex:1;border:none;color:var(--fg);font-size:calc(18px + var(--d));padding:14px 16px;outline:none;resize:none;width:100%;font-family:inherit;line-height:calc(28px + var(--d)*1.5);background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28'%3E%3Cline x1='0' y1='27.5' x2='4' y2='27.5' stroke='%23333'/%3E%3C/svg%3E");background-size:8px calc(28px + var(--d)*1.5);background-position:0 calc(14px + var(--d)*.75);background-attachment:local}
 #cbar{height:6px;flex:none}
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
+.swc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.swc .sw{width:100%}
+.swn{font-size:12px;color:var(--sub);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:15px}
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid transparent}
 .sw.sel{border-color:#fff}
 .verbox{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:#161616}
@@ -160,7 +195,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 <section class="screen on" id="A">
   <div id="srow"><span id="smsg"></span><button id="sbtn"></button></div>
-  <div class="top"><div id="cnt">0</div><button class="ib" id="viewBtn" aria-label="リスト"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
+  <div class="top"><div id="cwrap"><div id="cnt">0</div><span id="cname"></span></div><button class="ib" id="fltBtn" aria-label="色フィルター"><svg id="fltIco" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button><button class="ib" id="viewBtn" aria-label="表示"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
+  <div id="viewMenu"><button data-v="grid">グリッド</button><button data-v="list">リスト</button><button data-v="detail">詳細</button></div>
+  <div id="fltMenu"></div>
   <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated">変更日</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
   <div id="list"></div>
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
@@ -256,6 +293,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <div id="pcd"><div><p id="pcT"></p><input id="pcIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><div class="pb2"><button id="pcNo">キャンセル</button><button id="pcOk">OK</button></div><button id="pcFg" type="button">パスコードを忘れた場合</button></div></div>
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
+<div id="cnd"><div class="bx"><div class="tl"><i id="cnDot"></i><span>色の名称</span></div><input id="cnIn" maxlength="12" placeholder="名称（未入力で名称なし）" autocomplete="off"><div class="ht">12文字まで。空にして決定すると名称を消せます。</div><div class="bt"><button id="cnNo">キャンセル</button><button id="cnOk">決定</button></div></div></div>
 <div id="dlg2"><div><p id="d2t"></p><button id="d2No">キャンセル</button><button class="d" id="d2Yes">削除</button></div></div>
 
 <script>
@@ -264,7 +302,9 @@ const COLORS=["#8e8e93","#ff453a","#ff9f0a","#ffd60a","#32d74b","#64d2ff","#0a84
 let memos=[],cur=null,editing=false,orig=null;
 let sortKey="updated";
 let viewMode="grid";
-try{viewMode=localStorage.getItem("memo_app_view")==="list"?"list":"grid"}catch(e){}
+try{const v0=localStorage.getItem("memo_app_view");viewMode=v0==="list"||v0==="detail"?v0:"grid"}catch(e){}
+let cnames={},cflt="";
+try{cnames=JSON.parse(localStorage.getItem("memo:cn")||"{}")||{}}catch(e){cnames={}}
 try{sortKey=localStorage.getItem("memo_app_sort")||"updated"}catch(e){}
 const cr=m=>m.created||parseInt(String(m.id).slice(0,13))||m.updated||0;
 const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
@@ -280,14 +320,14 @@ function sortMemos(){
 const $=id=>document.getElementById(id);
 
 function load(){try{memos=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){memos=[]}}
-function save(){savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
+function save(){savedAt=Date.now();try{localStorage.setItem("memo:cn",JSON.stringify(cnames));localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderList(){
   const l=$("list");
-  const sorted=sortMemos();
-  $("cnt").textContent=memos.length;
+  const sorted=sortMemos().filter(m=>!cflt||m.color===cflt);
+  $("cnt").textContent=sorted.length;updFlt();
   l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   updSel();
 }
@@ -338,10 +378,10 @@ const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削�
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
   if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
-  if(impData){const n=impData.length;memos=impData;impData=null;save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
+  if(impData){const n=impData.length;memos=impData;impData=null;if(impNames){cnames={};COLORS.forEach(c=>{if(typeof impNames[c]==="string"&&impNames[c])cnames[c]=impNames[c].slice(0,12)})}impNames=null;save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
   if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);save();d2Close();home();return}
   memos=memos.filter(m=>!sel.has(m.id));save();d2Close();exitSel();renderList()};
-$("add").onclick=()=>openMemo({id:null,title:"",body:"",color:COLORS[3]},true);
+$("add").onclick=()=>openMemo({id:null,title:"",body:"",color:cflt||COLORS[3]},true);
 
 // ---- パスコードロック
 let PC=null,lastPc="";
@@ -467,10 +507,10 @@ $("dNo").onclick=()=>$("dlg").classList.remove("on");
 $("dYes").onclick=()=>{$("dlg").classList.remove("on");home()};
 
 function drawColors(){
-  $("colors").innerHTML=COLORS.map(c=>`<div class="sw ${c===cur.color?"sel":""}" data-c="${c}" style="background:${c}"></div>`).join("");
+  $("colors").innerHTML=COLORS.map(c=>`<div class="swc" data-c="${c}"><div class="sw ${c===cur.color?"sel":""}" style="background:${c}"></div><div class="swn">${esc(cnames[c]||"")}</div></div>`).join("");
 }
 $("colors").addEventListener("click",e=>{
-  const s=e.target.closest(".sw");if(!s)return;
+  const s=e.target.closest(".swc");if(!s)return;
   cur.color=s.dataset.c;applyColor();show("B");
 });
 $("bBack3").onclick=()=>show("B");
@@ -487,9 +527,9 @@ $("sBack").onclick=()=>show("A");
 $("res").addEventListener("click",async e=>{const c=e.target.closest(".r");if(!c)return;const m=memos.find(x=>x.id===c.dataset.id);if(m)await openGuard(m)});
 
 function updSort(){document.querySelectorAll("#sortMenu button").forEach(b=>b.classList.toggle("on",b.dataset.k===sortKey))}
-$("sortBtn").onclick=e=>{e.stopPropagation();$("sortMenu").classList.toggle("on")};
+$("sortBtn").onclick=e=>{e.stopPropagation();const o=$("sortMenu").classList.contains("on");closeMenus();if(!o)$("sortMenu").classList.add("on")};
 $("sortMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortKey=b.dataset.k;try{localStorage.setItem("memo_app_sort",sortKey)}catch(x){}updSort();$("sortMenu").classList.remove("on");renderList()});
-document.addEventListener("click",()=>$("sortMenu").classList.remove("on"));
+document.addEventListener("click",()=>closeMenus());
 ["ttl","bd"].forEach(id=>$(id).addEventListener("focus",e=>{if(!editing)e.target.blur()}));
 updSort();
 load();renderList();
@@ -506,7 +546,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 let acct=ls("memo:acct")||"";
 let savedAt=+ls(TS)||Math.max(0,...memos.map(m=>m.updated||0));
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
-function localSave(){ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
+function localSave(){ls("memo:cn",JSON.stringify(cnames));ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
 const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["Googleドライブ上のデータが読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],badpw:["合言葉が違うためGoogleドライブ上のデータが読めません","設定"],acctdiff:["別のアカウントのデータです","再作成"]};
 const STXT={noacct:"アカウント未設定",off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",badpw:"合言葉不一致",acctdiff:"別アカウント",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
 function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
@@ -554,7 +594,7 @@ async function writeFile(text){
   const r=await gf(UP+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},body});
   fileId=(await r.json()).id}
 const acctKey=()=>(acct||"").trim().toLowerCase();
-const pack=()=>({v:1,savedAt,acct:acctKey(),memos,pc:PC,pcAt});
+const pack=()=>({v:1,savedAt,acct:acctKey(),memos,cn:cnames,pc:PC,pcAt});
 // ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
 const hasPw=()=>(ls("memo:pw")||"").length>=8;
 const KIT=200000,AAD=new TextEncoder().encode("memo-v1");
@@ -612,7 +652,7 @@ async function pull(){
         setPc(rp,rat);if(!rp){memos.forEach(m=>{m.locked=false});localSave();refreshUI()}}
       else if(pcAt>rat)needPush=true}
     if(remote&&remote.savedAt>savedAt){
-      memos=remote.memos;savedAt=remote.savedAt;
+      memos=remote.memos;if(remote.cn&&typeof remote.cn==="object")cnames=remote.cn;savedAt=remote.savedAt;
       localSave();refreshUI();
       if(plain){await push();pushed=true}}
     else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
@@ -731,7 +771,7 @@ async function exportText(){
   for(const m of memos){
     if(m.locked){const c={...m,body:"",enc:await encMemo(m)};out.push(c)}
     else out.push(m)}
-  return JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),memos:out},null,1)}
+  return JSON.stringify({app:"memo",version:1,exportedAt:Date.now(),colorNames:cnames,memos:out},null,1)}
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $("rExp").onclick=async()=>{
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=await exportText();
@@ -745,8 +785,10 @@ $("rExp").onclick=async()=>{
     try{dlFile(body,name);toast("エクスポートしました","ok")}catch(e2){toast("エクスポートに失敗しました","err")}}
 };
 $("rImp").onclick=()=>$("fp").click();
+let impNames=null;
 function parseMemos(t){
   const j=JSON.parse(t.replace(/^﻿/,""));
+  impNames=(j&&!Array.isArray(j)&&j.colorNames&&typeof j.colorNames==="object")?j.colorNames:null;
   const a=Array.isArray(j)?j:(j&&j.memos);
   if(!Array.isArray(a))throw 0;
   const now=Date.now(),seen=new Set();
@@ -762,13 +804,44 @@ $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
   $("d2Yes").textContent="置き換える";$("dlg2").classList.add("on")};
 const V_LIST='<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>';
 const V_GRID='<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>';
+const V_DET='<rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="9" width="12" height="2" rx="1"/><rect x="3" y="14" width="18" height="4" rx="1"/><rect x="3" y="20" width="12" height="2" rx="1"/>';
 function updView(){
-  const l=viewMode==="list";
-  $("list").classList.toggle("lv",l);
-  $("viewIco").innerHTML=l?V_GRID:V_LIST;
-  $("viewBtn").setAttribute("aria-label",l?"グリッド":"リスト");
+  $("list").classList.toggle("lv",viewMode==="list");
+  $("list").classList.toggle("dv",viewMode==="detail");
+  $("viewIco").innerHTML=viewMode==="list"?V_LIST:viewMode==="detail"?V_DET:V_GRID;
+  document.querySelectorAll("#viewMenu button").forEach(b=>b.classList.toggle("on",b.dataset.v===viewMode));
 }
-$("viewBtn").onclick=()=>{viewMode=viewMode==="list"?"grid":"list";try{localStorage.setItem("memo_app_view",viewMode)}catch(e){}updView()};
+const closeMenus=()=>{["sortMenu","viewMenu","fltMenu"].forEach(i=>$(i).classList.remove("on"))};
+$("viewBtn").onclick=e=>{e.stopPropagation();const o=$("viewMenu").classList.contains("on");closeMenus();if(!o)$("viewMenu").classList.add("on")};
+$("viewMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;viewMode=b.dataset.v;try{localStorage.setItem("memo_app_view",viewMode)}catch(x){}updView();closeMenus()});
+// 色フィルター
+const lum=c=>{const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+function updFlt(){
+  const c=$("cnt"),n=$("cname"),b=$("fltBtn");
+  if(cflt){c.style.background=cflt;c.style.borderColor=cflt;c.style.color=lum(cflt)>.4?"#000":"#fff";n.textContent=cnames[cflt]||"";b.classList.add("on");b.style.setProperty("--fcol",cflt)}
+  else{c.style.background="";c.style.borderColor="";c.style.color="";n.textContent="";b.classList.remove("on")}
+}
+function drawFlt(){
+  $("fltMenu").innerHTML='<button data-c="" class="'+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て</span></button>'+
+    COLORS.map(c=>'<button data-c="'+c+'" class="'+(cflt===c?"on":"")+'"><i class="dot" style="background:'+c+'"></i><span class="nm">'+esc(cnames[c]||"")+'</span></button>').join("")+
+    '<div class="hn">色を長押しすると名称を設定できます</div>';
+}
+$("fltBtn").onclick=e=>{e.stopPropagation();const o=$("fltMenu").classList.contains("on");closeMenus();if(!o){drawFlt();$("fltMenu").classList.add("on")}};
+let fltT=null,fltFired=false;
+$("fltMenu").addEventListener("pointerdown",e=>{
+  const b=e.target.closest("button[data-c]");fltFired=false;if(!b||!b.dataset.c)return;
+  clearTimeout(fltT);fltT=setTimeout(()=>{fltFired=true;editCn(b.dataset.c)},550)});
+["pointerup","pointercancel","pointerleave"].forEach(t=>$("fltMenu").addEventListener(t,()=>clearTimeout(fltT)));
+$("fltMenu").addEventListener("contextmenu",e=>e.preventDefault());
+$("fltMenu").addEventListener("click",e=>{
+  e.stopPropagation();if(fltFired){fltFired=false;return}
+  const b=e.target.closest("button[data-c]");if(!b)return;
+  cflt=b.dataset.c;closeMenus();renderList()});
+let cnCol="";
+function editCn(c){closeMenus();cnCol=c;$("cnDot").style.background=c;$("cnIn").value=cnames[c]||"";$("cnd").classList.add("on");setTimeout(()=>$("cnIn").focus(),50)}
+$("cnNo").onclick=()=>$("cnd").classList.remove("on");
+$("cnOk").onclick=()=>{const v=$("cnIn").value.trim().slice(0,12);if(v)cnames[cnCol]=v;else delete cnames[cnCol];$("cnd").classList.remove("on");save();renderList()};
+$("cnIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$("cnOk").click()}});
 updView();
 let loadT=null;
 function showLoad(m,p){$("loadMsg").textContent=m;$("loadBar").style.width=p+"%";$("loadPct").textContent=p+"%";$("load").classList.add("on");clearTimeout(loadT);loadT=setTimeout(hideLoad,30000)}
@@ -779,7 +852,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1356";
+const APP_VER="20261211.1613";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
