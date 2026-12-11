@@ -30,6 +30,9 @@ grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset
 .sbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
 #q{flex:1;min-width:0;background:#1c1c1e;border:none;border-radius:10px;color:var(--fg);font-size:17px;padding:11px 14px;outline:none;font-family:inherit}
 #res{flex:1;overflow-y:auto}
+#res .r{align-items:center}
+#res .r span{flex:1;min-width:0}
+.rlk{width:20px;height:20px;flex:none;stroke:#c8c8cc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-left:8px}
 .r{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);font-size:17px;cursor:pointer}
 .r i{width:10px;height:10px;border-radius:50%;flex:none}
 .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -112,6 +115,10 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .dv .cell .c{grid-row:1/3;grid-column:1;height:100%}
 .dv .cell .t{grid-column:2;grid-row:1;margin:8px 12px 0;padding:0;font-size:calc(17px + var(--d))}
 .dv .cell .b{grid-column:2;grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;overflow:hidden;font-size:calc(14px + var(--d));line-height:1.4;padding:4px 12px 0;margin-bottom:10px;flex:none;white-space:pre-wrap;word-break:break-all}
+.dv .cell.more .b{margin-bottom:30px}
+.dv .cell.more::before{content:"▼ 続きあり";position:absolute;right:10px;bottom:7px;z-index:1;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:2px 10px}
+.dv .cell.more::after{content:"";position:absolute;left:8px;right:0;bottom:0;height:34px;background:linear-gradient(transparent,rgba(0,0,0,.35));pointer-events:none}
+.dv .cell.more.sel::after{content:"✓";left:auto;right:5px;bottom:auto;height:22px;background:#0a84ff;pointer-events:auto}
 .dv .cell .b:empty{padding:0;margin-bottom:6px}
 .dv .cell.lk{grid-template-columns:8px 1fr auto;align-items:center}
 .dv .cell.lk .t{grid-row:1;margin:14px 12px}
@@ -174,7 +181,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .swc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .swc .sw{width:100%}
-.swn{font-size:12px;color:var(--sub);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:15px}
+.swn{line-height:1.2;font-size:14px;font-weight:600;color:var(--fg);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:15px}
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid transparent}
 .sw.sel{border-color:#fff}
 .verbox{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:#161616}
@@ -329,6 +336,7 @@ function renderList(){
   const sorted=sortMemos().filter(m=>!cflt||m.color===cflt);
   $("cnt").textContent=sorted.length;updFlt();
   l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 16%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
+  markMore();
   updSel();
 }
 let selMode=false,selU=false,sel=new Set(),lpT=null,lpFired=false,sx=0,sy=0;
@@ -515,11 +523,12 @@ $("colors").addEventListener("click",e=>{
 });
 $("bBack3").onclick=()=>show("B");
 
+const LOCKI='<svg class="rlk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function doSearch(){
   const k=$("q").value.trim().toLowerCase(),r=$("res");
   if(!k){r.innerHTML="";return}
   const f=memos.filter(m=>(m.locked?m.title:(m.title+"\n"+m.body)).toLowerCase().includes(k)).sort((a,b)=>b.updated-a.updated);
-  r.innerHTML=f.length?f.map(m=>`<div class="r" data-id="${m.id}"><i style="background:${m.color}"></i><span>${esc(m.title||"無題")}</span></div>`).join(""):`<div class="head">該当するメモがありません</div>`;
+  r.innerHTML=f.length?f.map(m=>`<div class="r" data-id="${m.id}"><i style="background:${m.color}"></i><span>${esc(m.title||"無題")}</span>${m.locked?LOCKI:""}</div>`).join(""):`<div class="head">該当するメモがありません</div>`;
 }
 $("q").addEventListener("input",doSearch);
 $("search").onclick=()=>{$("q").value="";doSearch();show("D");$("q").focus()};
@@ -805,11 +814,13 @@ $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)ret
 const V_LIST='<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>';
 const V_GRID='<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>';
 const V_DET='<rect x="3" y="3" width="18" height="4" rx="1"/><rect x="3" y="9" width="12" height="2" rx="1"/><rect x="3" y="14" width="18" height="4" rx="1"/><rect x="3" y="20" width="12" height="2" rx="1"/>';
+function markMore(){document.querySelectorAll("#list .cell").forEach(c=>{const b=c.querySelector(".b");c.classList.toggle("more",viewMode==="detail"&&!!b&&b.scrollHeight>b.clientHeight+1)})}
 function updView(){
   $("list").classList.toggle("lv",viewMode==="list");
   $("list").classList.toggle("dv",viewMode==="detail");
   $("viewIco").innerHTML=viewMode==="list"?V_LIST:viewMode==="detail"?V_DET:V_GRID;
   document.querySelectorAll("#viewMenu button").forEach(b=>b.classList.toggle("on",b.dataset.v===viewMode));
+  markMore();
 }
 const closeMenus=()=>{["sortMenu","viewMenu","fltMenu"].forEach(i=>$(i).classList.remove("on"))};
 $("viewBtn").onclick=e=>{e.stopPropagation();const o=$("viewMenu").classList.contains("on");closeMenus();if(!o)$("viewMenu").classList.add("on")};
@@ -852,7 +863,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1613";
+const APP_VER="20261211.1627";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
