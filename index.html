@@ -85,6 +85,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #fltMenu .dot.all{border-color:var(--sub)}
 #fltMenu .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fltMenu .hn{padding:10px 18px;font-size:12px;color:var(--sub)}
+.std{font-weight:700!important}
 #fltBtn.on{color:var(--fcol)}
 #cnd{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
 #cnd.on{display:flex}
@@ -203,9 +204,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <section class="screen on" id="A">
   <div id="srow"><span id="smsg"></span><button id="sbtn"></button></div>
   <div class="top"><div id="cwrap"><div id="cnt">0</div><span id="cname"></span></div><button class="ib" id="fltBtn" aria-label="色フィルター"><svg id="fltIco" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button><button class="ib" id="viewBtn" aria-label="表示"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
-  <div id="viewMenu"><button data-v="grid">グリッド（標準）</button><button data-v="list">リスト</button><button data-v="detail">詳細</button></div>
+  <div id="viewMenu"><button data-v="grid" class="std">グリッド</button><button data-v="list">リスト</button><button data-v="detail">詳細</button></div>
   <div id="fltMenu"></div>
-  <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated">変更日（標準）</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
+  <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated" class="std">変更日</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
   <div id="list"></div>
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
   <div class="bar" id="selBar" style="display:none">
@@ -541,6 +542,11 @@ function updSort(){document.querySelectorAll("#sortMenu button").forEach(b=>b.cl
 $("sortBtn").onclick=e=>{e.stopPropagation();const o=$("sortMenu").classList.contains("on");closeMenus();if(!o)$("sortMenu").classList.add("on")};
 $("sortMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortKey=b.dataset.k;updSort();$("sortMenu").classList.remove("on");renderList()});
 document.addEventListener("click",()=>closeMenus());
+document.addEventListener("pointerdown",e=>{if(!document.querySelector("#sortMenu.on,#viewMenu.on,#fltMenu.on"))return;if(e.target.closest("#sortMenu,#viewMenu,#fltMenu,#sortBtn,#viewBtn,#fltBtn"))return;closeMenus();swl=true;clearTimeout(swlT);swlT=setTimeout(()=>{swl=false},800)},true);
+let swl=false,swlT=0;
+document.addEventListener("pointercancel",()=>{swl=false},true);
+document.addEventListener("click",e=>{if(swl){swl=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("scroll",()=>closeMenus(),true);
 ["ttl","bd"].forEach(id=>$(id).addEventListener("focus",e=>{if(!editing)e.target.blur()}));
 updSort();
 load();renderList();
@@ -835,7 +841,7 @@ function updFlt(){
   else{c.style.background="";c.style.borderColor="";c.style.color="";n.textContent="";b.classList.remove("on")}
 }
 function drawFlt(){
-  $("fltMenu").innerHTML='<button data-c="" class="'+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て（標準）</span></button>'+
+  $("fltMenu").innerHTML='<button data-c="" class="std '+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て</span></button>'+
     COLORS.map(c=>'<button data-c="'+c+'" class="'+(cflt===c?"on":"")+'"><i class="dot" style="background:'+c+'"></i><span class="nm">'+esc(cnames[c]||"")+'</span></button>').join("")+
     '<div class="hn">色を長押しすると名称を設定できます</div>';
 }
@@ -865,7 +871,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1638";
+const APP_VER="20261211.1648";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
