@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>カラーメモ</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -194,6 +194,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #dlg p,#dlg2 p{margin:0 0 18px;font-size:15px;white-space:pre-line}
 #dlg button,#dlg2 button{font-size:16px;padding:10px 16px;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);margin:0 4px}
 #dlg button.d,#dlg2 button.d{color:#ff6b6b}
+html,body,button,.cell,.ib,#list{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -869,7 +870,12 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1821";
+/* ダブルタップ・ピンチによる画面の拡大を防ぐ */
+(function(){
+  ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+  document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
+})();
+const APP_VER="20261211.1938";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
