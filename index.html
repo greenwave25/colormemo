@@ -142,6 +142,10 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid transparent}
 .sw.sel{border-color:#fff}
+.verbox{display:flex;align-items:center;gap:12px;padding:10px 4px 12px}
+.verbox img{border-radius:8px;flex:none}
+.verbox .vn{font-size:17px;font-weight:700}
+.verbox .vv{margin-left:auto;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
 .head{padding:16px;font-size:16px;color:var(--sub);text-align:center}
 #dlg,#dlg2{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
 #dlg.on,#dlg2.on{display:flex}
@@ -190,6 +194,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <section class="screen" id="E">
   <div class="head">設定</div>
   <div class="form">
+    <div class="verbox"><img src="icon-192.png" alt="" width="36" height="36"><span class="vn">カラーメモ</span><span class="vv" id="appVer"></span></div>
     <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末のパスコードも未設定に戻り、ロックしたメモのロックも解除されるのでご注意ください。</small></button>
@@ -436,7 +441,7 @@ function home(){renderList();if(from==="D"){doSearch();show("D")}else show("A")}
 
 // タイトル欄: Enterで内容欄へ移動／改行を含む貼り付けはタイトルと内容に振り分け
 $("ttl").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const b=$("bd");b.focus();b.setSelectionRange(0,0)}});
+  if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const b=$("bd");b.focus({preventScroll:true});b.setSelectionRange(0,0);window.fitB&&window.fitB(900)}});
 $("ttl").addEventListener("paste",e=>{
   if(!editing)return;
   const t=((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\r\n?/g,"\n");
@@ -446,7 +451,7 @@ $("ttl").addEventListener("paste",e=>{
   el.value=(el.value.slice(0,s)+first+el.value.slice(en)).slice(0,100);
   const b=$("bd"),old=b.value;
   b.value=rest+(old&&rest&&!rest.endsWith("\n")?"\n":"")+old;
-  b.focus();b.setSelectionRange(rest.length,rest.length)});
+  b.focus({preventScroll:true});b.setSelectionRange(rest.length,rest.length);window.fitB&&window.fitB(900)});
 $("bPen").onclick=()=>setEdit(true);
 $("bColor").onclick=()=>{drawColors();show("C")};
 function commit(){
@@ -774,6 +779,8 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
+const APP_VER="20261211.1344";
+document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
   const v=window.visualViewport,B=document.getElementById("B");
