@@ -142,7 +142,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .sw{aspect-ratio:1;border-radius:50%;border:3px solid transparent}
 .sw.sel{border-color:#fff}
-.verbox{display:flex;align-items:center;gap:12px;padding:10px 4px 12px}
+.verbox{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:#161616}
 .verbox img{border-radius:8px;flex:none}
 .verbox .vn{font-size:17px;font-weight:700}
 .verbox .vv{margin-left:auto;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
@@ -779,7 +779,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1344";
+const APP_VER="20261211.1356";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
