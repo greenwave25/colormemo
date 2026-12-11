@@ -116,7 +116,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .dv .cell .t{grid-column:2;grid-row:1;margin:8px 12px 0;padding:0;font-size:calc(17px + var(--d))}
 .dv .cell .b{grid-column:2;grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;overflow:hidden;font-size:calc(14px + var(--d));line-height:1.4;padding:4px 12px 0;margin-bottom:10px;flex:none;white-space:pre-wrap;word-break:break-all}
 .dv .cell.more .b{margin-bottom:30px}
-.dv .cell.more::before{content:"▼ 続きあり";position:absolute;right:10px;bottom:7px;z-index:1;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:2px 10px}
+.dv .cell.more::before{content:"▼ 続きあり";position:absolute;left:calc(50% + 4px);transform:translateX(-50%);bottom:7px;z-index:1;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:2px 10px}
 .dv .cell.more::after{content:"";position:absolute;left:8px;right:0;bottom:0;height:34px;background:linear-gradient(transparent,rgba(0,0,0,.35));pointer-events:none}
 .dv .cell.more.sel::after{content:"✓";left:auto;right:5px;bottom:auto;height:22px;background:#0a84ff;pointer-events:auto}
 .dv .cell .b:empty{padding:0;margin-bottom:6px}
@@ -203,9 +203,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 <section class="screen on" id="A">
   <div id="srow"><span id="smsg"></span><button id="sbtn"></button></div>
   <div class="top"><div id="cwrap"><div id="cnt">0</div><span id="cname"></span></div><button class="ib" id="fltBtn" aria-label="色フィルター"><svg id="fltIco" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button><button class="ib" id="viewBtn" aria-label="表示"><svg id="viewIco" viewBox="0 0 24 24"></svg></button><button class="ib" id="sortBtn" aria-label="並び替え"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
-  <div id="viewMenu"><button data-v="grid">グリッド</button><button data-v="list">リスト</button><button data-v="detail">詳細</button></div>
+  <div id="viewMenu"><button data-v="grid">グリッド（標準）</button><button data-v="list">リスト</button><button data-v="detail">詳細</button></div>
   <div id="fltMenu"></div>
-  <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated">変更日</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
+  <div id="sortMenu"><button data-k="title">タイトル</button><button data-k="updated">変更日（標準）</button><button data-k="created">作成日</button><button data-k="color">色</button></div>
   <div id="list"></div>
   <div class="bar" id="addBar"><button class="ib" id="search" aria-label="検索"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></button><button class="ib big" id="add" aria-label="新規メモ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></svg></button><button class="ib" id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.23 4.61 L10.67 2.09 L13.33 2.09 L13.77 4.61 L15.97 5.52 L18.07 4.05 L19.95 5.93 L18.48 8.03 L19.39 10.23 L21.91 10.67 L21.91 13.33 L19.39 13.77 L18.48 15.97 L19.95 18.07 L18.07 19.95 L15.97 18.48 L13.77 19.39 L13.33 21.91 L10.67 21.91 L10.23 19.39 L8.03 18.48 L5.93 19.95 L4.05 18.07 L5.52 15.97 L4.61 13.77 L2.09 13.33 L2.09 10.67 L4.61 10.23 L5.52 8.03 L4.05 5.93 L5.93 4.05 L8.03 5.52Z"/></svg></button></div>
   <div class="bar" id="selBar" style="display:none">
@@ -223,6 +223,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
   <textarea id="bd" placeholder="メモ"></textarea>
   <div class="bar" id="barEdit">
     <button class="ib" id="bColor" aria-label="色設定"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
+    <button class="ib" id="bOkLk" aria-label="ロック確定"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M8.5 15.5l2.5 2.5 4.5-4.5"/></svg></button>
     <button class="ib" id="bOk" aria-label="確定"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>
     <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
     <button class="ib" id="bBack1" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></svg></button>
@@ -309,10 +310,10 @@ const COLORS=["#8e8e93","#ff453a","#ff9f0a","#ffd60a","#32d74b","#64d2ff","#0a84
 let memos=[],cur=null,editing=false,orig=null;
 let sortKey="updated";
 let viewMode="grid";
-try{const v0=localStorage.getItem("memo_app_view");viewMode=v0==="list"||v0==="detail"?v0:"grid"}catch(e){}
+try{localStorage.removeItem("memo_app_view")}catch(e){}
 let cnames={},cflt="";
 try{cnames=JSON.parse(localStorage.getItem("memo:cn")||"{}")||{}}catch(e){cnames={}}
-try{sortKey=localStorage.getItem("memo_app_sort")||"updated"}catch(e){}
+try{localStorage.removeItem("memo_app_sort")}catch(e){}
 const cr=m=>m.created||parseInt(String(m.id).slice(0,13))||m.updated||0;
 const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())};
 function showDates(){$("dts").innerHTML=cur.id?"<span>作成 "+fmt(cr(cur))+"</span><span>更新 "+fmt(cur.updated)+"</span>":""}
@@ -328,7 +329,7 @@ const $=id=>document.getElementById(id);
 
 function load(){try{memos=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){memos=[]}}
 function save(){savedAt=Date.now();try{localStorage.setItem("memo:cn",JSON.stringify(cnames));localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}}
 
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderList(){
@@ -473,7 +474,7 @@ function openMemo(m,edit){
   from=$("D").classList.contains("on")?"D":"A";
   cur={...m};orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);
   $("ttl").value=cur.title;$("bd").value=cur.body;showDates();document.querySelectorAll(".bDel").forEach(b=>b.style.display=cur.id?"":"none");
-  setEdit(edit);applyColor();updLock();show("B");
+  setEdit(edit);applyColor();updLock();$("bOkLk").style.display=cur.id?"none":"";show("B");
 }
 function setEdit(on){
   editing=on;
@@ -509,6 +510,7 @@ function commit(){
   save();home();
 }
 $("bOk").onclick=commit;
+$("bOkLk").onclick=()=>{if(!PC){toast("パスコードが未設定です","err");return}cur.locked=true;commit()};
 function back(){if(editing&&dirty())$("dlg").classList.add("on");else home()}
 $("bBack1").onclick=back;$("bBack2").onclick=back;
 $("dNo").onclick=()=>$("dlg").classList.remove("on");
@@ -537,7 +539,7 @@ $("res").addEventListener("click",async e=>{const c=e.target.closest(".r");if(!c
 
 function updSort(){document.querySelectorAll("#sortMenu button").forEach(b=>b.classList.toggle("on",b.dataset.k===sortKey))}
 $("sortBtn").onclick=e=>{e.stopPropagation();const o=$("sortMenu").classList.contains("on");closeMenus();if(!o)$("sortMenu").classList.add("on")};
-$("sortMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortKey=b.dataset.k;try{localStorage.setItem("memo_app_sort",sortKey)}catch(x){}updSort();$("sortMenu").classList.remove("on");renderList()});
+$("sortMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortKey=b.dataset.k;updSort();$("sortMenu").classList.remove("on");renderList()});
 document.addEventListener("click",()=>closeMenus());
 ["ttl","bd"].forEach(id=>$(id).addEventListener("focus",e=>{if(!editing)e.target.blur()}));
 updSort();
@@ -824,7 +826,7 @@ function updView(){
 }
 const closeMenus=()=>{["sortMenu","viewMenu","fltMenu"].forEach(i=>$(i).classList.remove("on"))};
 $("viewBtn").onclick=e=>{e.stopPropagation();const o=$("viewMenu").classList.contains("on");closeMenus();if(!o)$("viewMenu").classList.add("on")};
-$("viewMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;viewMode=b.dataset.v;try{localStorage.setItem("memo_app_view",viewMode)}catch(x){}updView();closeMenus()});
+$("viewMenu").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;viewMode=b.dataset.v;updView();closeMenus()});
 // 色フィルター
 const lum=c=>{const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 function updFlt(){
@@ -833,7 +835,7 @@ function updFlt(){
   else{c.style.background="";c.style.borderColor="";c.style.color="";n.textContent="";b.classList.remove("on")}
 }
 function drawFlt(){
-  $("fltMenu").innerHTML='<button data-c="" class="'+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て</span></button>'+
+  $("fltMenu").innerHTML='<button data-c="" class="'+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て（標準）</span></button>'+
     COLORS.map(c=>'<button data-c="'+c+'" class="'+(cflt===c?"on":"")+'"><i class="dot" style="background:'+c+'"></i><span class="nm">'+esc(cnames[c]||"")+'</span></button>').join("")+
     '<div class="hn">色を長押しすると名称を設定できます</div>';
 }
@@ -863,7 +865,7 @@ const trimOn=()=>ls("memo:trim")!=="0";
 $("trimPaste").checked=trimOn();
 $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
 
-const APP_VER="20261211.1627";
+const APP_VER="20261211.1638";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
