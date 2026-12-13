@@ -875,7 +875,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261211.1938";
+const APP_VER="20261213.1445";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
@@ -887,6 +887,8 @@ document.getElementById("appVer").textContent=APP_VER;
   }
   window.fitB=function(ms){const t0=Date.now();(function f(){fit();if(Date.now()-t0<ms)requestAnimationFrame(f)})()};
   B.addEventListener("focusin",()=>window.fitB(900));
+  ["touchstart","pointerdown","mousedown"].forEach(t=>B.addEventListener(t,e=>{if(e.target.id==="bd"||e.target.id==="ttl")window.fitB(1500)},{passive:true,capture:true}));
+  B.addEventListener("focusout",()=>window.fitB(600));
   v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
   window.addEventListener("scroll",fit);
   B.addEventListener("touchmove",e=>{if(e.target.id!=="bd")e.preventDefault()},{passive:false});
