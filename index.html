@@ -240,7 +240,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
   <div class="head">設定</div>
   <div class="form">
     <div class="verbox"><img src="icon-192.png" alt="" width="36" height="36"><span class="vn">カラーメモ</span><span class="vv" id="appVer"></span></div>
-    <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
+    <button class="sbtn initbtn" id="rInit" type="button"><div class="itl"><span>初期設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">保存方法</span><span class="iv" id="iv0"></span></div><div class="irow" id="ir1"><span class="ik">Googleアカウント</span><span class="iv" id="iv1"></span></div><div class="irow"><span class="ik">暗号化の合言葉</span><span class="iv" id="iv2"></span></div></button>
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末のパスコードも未設定に戻り、ロックしたメモのロックも解除されるのでご注意ください。</small></button>
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
@@ -254,14 +254,21 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 <section class="screen" id="I">
   <div class="head">初期設定</div>
   <div class="form">
+    <label class="f fh" style="margin-top:4px">保存方法</label>
+    <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="g" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">Googleに保存する</label>
+    <div class="hint">メモをGoogleに暗号化して保存します。他の端末とも同じメモを使えます。</div>
+    <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="l" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">この端末だけで使う</label>
+    <div class="hint">メモはこの端末の中だけに保存されます。大事なメモは、エクスポートで残してください。</div>
+    <div id="gblk">
     <label class="f fh">Googleアカウント<small>（Gmailメールアドレス）</small></label>
     <input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
     <div class="hint">※ 初めて使う方は、このメールアドレスを管理者に伝えてください。管理者がGoogle Cloudの「テストユーザー」に追加するまで、Googleドライブに接続できません。</div>
     <label class="f" style="margin-top:10px"><input type="checkbox" id="autoR"> 起動時に自動で接続する（画面が一瞬切り替わります）</label>
     <div class="hint" id="rdlast"></div>
+    </div>
     <label class="f fh">暗号化の合言葉<small>（12文字以上）</small></label>
     <input type="password" id="epw" autocomplete="off" autocapitalize="off">
-    <div class="hint">データはこの合言葉で暗号化（AES-256）されます。<br>エクスポートのファイルも、同じ合言葉で暗号化されます。<br>他の端末を使用するときは、同じ合言葉を設定してください。</div>
+    <div class="hint" id="pwhint">データはこの合言葉で暗号化（AES-256）されます。<br>エクスポートのファイルも、同じ合言葉で暗号化されます。<br>他の端末を使用するときは、同じ合言葉を設定してください。</div>
     <button class="sbtn" id="rebuildBtn" type="button">データ再作成<small>Googleアカウントや合言葉を変更したとき、合言葉を忘れたときにデータを作成し直します。</small></button>
   </div>
   <div class="bar obar"><button id="iBack">戻る</button></div>
@@ -571,9 +578,9 @@ let acct=ls("memo:acct")||"";
 let savedAt=+ls(TS)||Math.max(0,...memos.map(m=>m.updated||0));
 let redirecting=false,tc=null,cbk=null,ecb=null,tok=null,tokExp=0,fid=null,fileId=null,ens=null,driveOK=false,ds="off",busy=false,again=false,tm=null,pulling=false;
 function localSave(){ls("memo:cn",JSON.stringify(cnames));ls(KEY,JSON.stringify(memos));ls(TS,String(savedAt))}
-const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["Googleドライブ上のデータが読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],shortpw:["合言葉を12文字以上に変更してください","設定"],badpw:["合言葉が違うためGoogleドライブ上のデータが読めません","設定"],acctdiff:["別のアカウントのデータです","再作成"]};
-const STXT={noacct:"アカウント未設定",off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",shortpw:"合言葉要変更",badpw:"合言葉不一致",acctdiff:"別アカウント",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
-function dstat(t){ds=t;const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
+const SMAP={noacct:["Googleアカウントが未設定です","設定"],off:["Googleドライブに未接続です","接続"],expired:["接続の有効期限が切れました","再接続"],loginfail:["ログインできませんでした","再接続"],syncfail:["同期に失敗しました","再試行"],denied:["アクセスが許可されていません","再接続"],gisfail:["ログインを読み込めません","再試行"],readfail:["Googleドライブ上のデータが読めません","再試行"],nopw:["暗号化の合言葉が未設定です","設定"],nomode:["保存方法を選んでください","選ぶ"],shortpw:["合言葉を12文字以上に変更してください","設定"],badpw:["合言葉が違うためGoogleドライブ上のデータが読めません","設定"],acctdiff:["別のアカウントのデータです","再作成"]};
+const STXT={noacct:"アカウント未設定",off:"未接続",expired:"再ログイン",loginfail:"ログイン失敗",syncfail:"同期失敗",denied:"未許可",gisfail:"ログイン読込失敗",readfail:"データ読取不可",nopw:"合言葉未設定",nomode:"保存方法未選択",local:"この端末のみ",shortpw:"合言葉要変更",badpw:"合言葉不一致",acctdiff:"別アカウント",syncing:"同期中…",synced:"同期済み",unsynced:"未同期"};
+function dstat(t){ds=t;$("srow").style.display=t==="local"?"none":"";const x=STXT[t]||t;$("sync").textContent=x;$("sv").textContent="Googleドライブ: "+x;const m=SMAP[t];$("srow").classList.toggle("warn",!!m);if(m){$("smsg").textContent=m[0];$("sbtn").textContent=m[1]}else $("smsg").textContent="Googleドライブ: "+x}
 const PG=[8,35,60,90,100];
 function prog(n,t){showLoad(t,PG[n])}
 const hasTok=()=>tok&&Date.now()<tokExp-30000;
@@ -620,6 +627,9 @@ async function writeFile(text){
 const acctKey=()=>(acct||"").trim().toLowerCase();
 const pack=()=>({v:1,savedAt,acct:acctKey(),memos,cn:cnames,pc:PC,pcAt});
 // ---- 暗号化（PBKDF2-SHA256 → AES-256-GCM / ブラウザ標準のWebCrypto）
+const mode=()=>{const m=ls("memo:mode");return m==="g"||m==="l"?m:((acct||ls("memo:gl")==="1")?"g":"")};
+const gOn=()=>mode()==="g";
+const offSt=()=>mode()==="l"?"local":"nomode";
 const PWMIN=12;
 const hasPw=()=>(ls("memo:pw")||"").length>=PWMIN;
 const pwShort=()=>{const l=(ls("memo:pw")||"").length;return l>0&&l<PWMIN};
@@ -691,11 +701,12 @@ async function pull(){
   finally{pulling=false;hideLoad()}}
 const wasConn=()=>ls("memo:gl")==="1";
 let armed=false;
-function arm(){if(armed||!(acct||wasConn()))return;armed=true;document.addEventListener("click",()=>{armed=false;connect(true,true)},{once:true,capture:true})}
+function arm(){if(!gOn()||armed||!(acct||wasConn()))return;armed=true;document.addEventListener("click",()=>{armed=false;connect(true,true)},{once:true,capture:true})}
 async function fillAcct(){if(acct||!hasTok())return;
   try{const j=await (await gf("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)")).json();
     const m=j&&j.user&&j.user.emailAddress;if(m){acct=m;ls("memo:acct",m)}}catch(e){}}
 async function connect(silent,gest){
+  if(!gOn())return;
   if(pulling||busy)return;
   if(!acct){dstat("noacct");return}
   if(!hasPw()){dstat(pwSt());return}
@@ -728,6 +739,7 @@ function redirectLogin(){
   $("sync").textContent="接続中…";
   location.replace("https://accounts.google.com/o/oauth2/v2/auth?"+q.toString())}
 function startDrive(){
+  if(!gOn()){dstat(offSt());return}
   dstat("off");
   if(!acct){dstat("noacct");return}
   if(!hasPw()){dstat(pwSt());return}
@@ -735,13 +747,27 @@ function startDrive(){
   if(ls("memo:rdp")==="1"){ls("memo:rdp",null);ls("memo:auto","");ls("memo:rdlast","Googleの画面から戻れませんでした（リダイレクトURIの設定を確認してください）。自動接続をオフにしました")}
   else if(autoOn()&&(acct||wasConn())&&canAuto()){redirectLogin();return}
   if(acct||wasConn())connect(true,false)}
-function fillInit(){$("acct").value=acct;$("epw").value=ls("memo:pw")||"";$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
+const PWHINT_G=$("pwhint").innerHTML;
+function applyMode(){const m=mode();
+  document.querySelectorAll("input[name=smode]").forEach(r=>{r.checked=r.value===m});
+  $("gblk").style.display=m==="g"?"":"none";$("rebuildBtn").style.display=m==="g"?"":"none";
+  $("pwhint").innerHTML=m==="l"?"エクスポートするファイルを、この合言葉で暗号化します。<br>別の端末で取り込むときは、同じ合言葉を設定してください。":PWHINT_G}
+document.querySelectorAll("input[name=smode]").forEach(r=>r.onchange=()=>{
+  ls("memo:mode",r.value);driveOK=false;clearTimeout(tm);applyMode();
+  if(r.value==="l"){dstat("local");toast("この端末だけで使う設定にしました","ok")}
+  else{if(!acct)dstat("noacct");else if(!hasPw())dstat(pwSt());else{dstat("off");arm()}toast("Googleに保存する設定にしました","ok")}
+  updInit()});
+function fillInit(){applyMode();$("acct").value=acct;$("epw").value=ls("memo:pw")||"";$("autoR").checked=autoOn();$("rdlast").textContent=rdLast()}
 function updInit(){
   const ua=!acct,up=!hasPw();
   const st=(id,v,u)=>{const e=$(id);e.textContent=v;e.className="iv"+(u?" unset":"")};
-  st("iv1",ua?"⚠ 未設定":acct,ua);st("iv2",up?(pwShort()?"⚠ 12文字以上に変更":"⚠ 未設定"):"設定済み",up);
-  $("rInit").className="sbtn initbtn"+((ua||up)?" warn":"")}
-$("sbtn").onclick=()=>{if(ds==="acctdiff"){askRebuildAcct();return}if(ds==="nopw"||ds==="shortpw"||ds==="badpw"||ds==="noacct"){fillInit();show("I");return}connect(false,false)};
+  const m=mode(),g=m==="g";
+  st("iv0",m==="g"?"Googleに保存する":m==="l"?"この端末だけで使う":"⚠ 未選択",!m);
+  $("ir1").style.display=g?"":"none";
+  st("iv1",ua?"⚠ 未設定":acct,ua);
+  st("iv2",up?(pwShort()?"⚠ 12文字以上に変更":(g?"⚠ 未設定":"未設定")):"設定済み",up&&(g||pwShort()));
+  $("rInit").className="sbtn initbtn"+((!m||(g&&(ua||up)))?" warn":"")}
+$("sbtn").onclick=()=>{if(ds==="acctdiff"){askRebuildAcct();return}if(ds==="nomode"||ds==="nopw"||ds==="shortpw"||ds==="badpw"||ds==="noacct"){fillInit();show("I");return}connect(false,false)};
 $("acct").onchange=()=>{acct=$("acct").value.trim();ls("memo:acct",acct);
   tok=null;tokExp=0;ls("memo:tok",null);driveOK=false;fid=null;fileId=null;ens=null;
   dstat("off");if(acct)arm();updInit();toast(acct?"アカウントを設定しました":"アカウントを解除しました","ok")};
@@ -749,7 +775,7 @@ $("autoR").onchange=()=>{ls("memo:auto",$("autoR").checked?"1":"");if($("autoR")
 $("epw").onchange=()=>{const v=$("epw").value;
   if(v!==""&&v.length<PWMIN){toast("合言葉は12文字以上にしてください","err");$("epw").value=ls("memo:pw")||"";return}
   ls("memo:pw",v||null);wsalt=null;ckey=null;cid="";
-  driveOK=false;dstat(v?"off":"nopw");if(v)arm();updInit();
+  driveOK=false;if(gOn()){dstat(v?"off":"nopw");if(v)arm()}else dstat(offSt());updInit();
   toast(v?"合言葉を設定しました":"合言葉を解除しました","ok")};
 let rebuildMode=false;
 $("rebuildBtn").onclick=()=>{
@@ -907,7 +933,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261213.1844";
+const APP_VER="20261213.1855";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
