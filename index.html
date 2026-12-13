@@ -875,7 +875,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261213.1445";
+const APP_VER="20261213.1459";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
@@ -889,6 +889,38 @@ document.getElementById("appVer").textContent=APP_VER;
   B.addEventListener("focusin",()=>window.fitB(900));
   ["touchstart","pointerdown","mousedown"].forEach(t=>B.addEventListener(t,e=>{if(e.target.id==="bd"||e.target.id==="ttl")window.fitB(1500)},{passive:true,capture:true}));
   B.addEventListener("focusout",()=>window.fitB(600));
+  /* タイトル入力中に本文をタップ: iPhone任せのスクロールを避け、こちらでフォーカスとカーソル位置を決める */
+  function caretAt(ta,cx,cy){
+    const n=ta.value.length;if(!n)return 0;
+    const cs=getComputedStyle(ta),r=ta.getBoundingClientRect();
+    const m=document.createElement("div");
+    ["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft"].forEach(k=>m.style[k]=cs[k]);
+    m.style.cssText+=";position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;border:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;width:"+ta.clientWidth+"px";
+    m.textContent=ta.value;document.body.appendChild(m);
+    let idx=n;
+    try{
+      const x=cx-r.left,y=cy-r.top+ta.scrollTop,t=m.firstChild,g=document.createRange();
+      for(let i=0;i<n;i++){
+        g.setStart(t,i);g.setEnd(t,i+1);
+        const q=g.getClientRects(),k=q[q.length-1];
+        if(!k||(!k.width&&!k.height))continue;
+        if(k.bottom<=y)continue;
+        if(k.top>y){idx=i;break}
+        if(ta.value[i]==="\n"){if(x>=k.left){idx=i;break}continue}
+        if(x<(k.left+k.right)/2){idx=i;break}
+      }
+    }catch(e){idx=n}
+    m.remove();return idx;
+  }
+  B.addEventListener("touchstart",e=>{
+    const t=e.target,a=document.activeElement;
+    if(t.id!=="bd"||!a||a.id!=="ttl"||e.touches.length!==1)return;
+    e.preventDefault();
+    const tc=e.touches[0],idx=caretAt(t,tc.clientX,tc.clientY);
+    t.focus({preventScroll:true});
+    try{t.setSelectionRange(idx,idx)}catch(_){}
+    window.fitB(900);
+  },{passive:false,capture:true});
   v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
   window.addEventListener("scroll",fit);
   B.addEventListener("touchmove",e=>{if(e.target.id!=="bd")e.preventDefault()},{passive:false});
