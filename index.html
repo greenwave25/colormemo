@@ -84,6 +84,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #fltMenu .dot{width:20px;height:20px;border-radius:50%;flex:none;border:2px solid transparent}
 #fltMenu .dot.all{border-color:var(--sub)}
 #fltMenu .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fltMenu .ct{margin-left:auto;padding-left:14px;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums;flex:none}
 #fltMenu .hn{padding:10px 18px;font-size:12px;color:var(--sub)}
 .std{font-weight:700!important}
 #fltBtn.on{color:var(--fcol)}
@@ -898,8 +899,8 @@ function updFlt(){
   else{c.style.background="";c.style.borderColor="";c.style.color="";n.textContent="";b.classList.remove("on")}
 }
 function drawFlt(){
-  $("fltMenu").innerHTML='<button data-c="" class="std '+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て</span></button>'+
-    COLORS.map(c=>'<button data-c="'+c+'" class="'+(cflt===c?"on":"")+'"><i class="dot" style="background:'+c+'"></i><span class="nm">'+esc(cnames[c]||"")+'</span></button>').join("")+
+  $("fltMenu").innerHTML='<button data-c="" class="std '+(cflt===""?"on":"")+'"><i class="dot all"></i><span class="nm">全て</span><span class="ct">'+memos.length+'</span></button>'+
+    COLORS.map(c=>'<button data-c="'+c+'" class="'+(cflt===c?"on":"")+'"><i class="dot" style="background:'+c+'"></i><span class="nm">'+esc(cnames[c]||"")+'</span><span class="ct">'+memos.filter(m=>m.color===c).length+'</span></button>').join("")+
     '<div class="hn">色を長押しすると名称を設定できます</div>';
 }
 $("fltBtn").onclick=e=>{e.stopPropagation();const o=$("fltMenu").classList.contains("on");closeMenus();if(!o){drawFlt();$("fltMenu").classList.add("on")}};
@@ -933,7 +934,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261213.1855";
+const APP_VER="20261213.2041";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
