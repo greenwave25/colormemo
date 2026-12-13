@@ -327,10 +327,18 @@ function sortMemos(){
 }
 const $=id=>document.getElementById(id);
 
-function load(){try{memos=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){memos=[]}}
+function load(){try{memos=cleanMemos(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){memos=[]}}
 function save(){savedAt=Date.now();try{localStorage.setItem("memo:cn",JSON.stringify(cnames));localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}}
 
+function cleanMemos(a){
+  if(!Array.isArray(a))return [];
+  const seen=new Set(),now=Date.now();let n=0;
+  return a.filter(m=>m&&typeof m==="object").map(m=>{
+    m.color=COLORS.includes(String(m.color).toLowerCase())?String(m.color).toLowerCase():COLORS[3];
+    let id=typeof m.id==="string"?m.id:"";
+    if(!/^[A-Za-z0-9_-]{1,64}$/.test(id)||seen.has(id))id="m"+now.toString(36)+(n++).toString(36)+Math.random().toString(36).slice(2,6);
+    seen.add(id);m.id=id;return m})}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderList(){
   const l=$("list");
@@ -668,7 +676,7 @@ async function pull(){
         setPc(rp,rat);if(!rp){memos.forEach(m=>{m.locked=false});localSave();refreshUI()}}
       else if(pcAt>rat)needPush=true}
     if(remote&&remote.savedAt>savedAt){
-      memos=remote.memos;if(remote.cn&&typeof remote.cn==="object")cnames=remote.cn;savedAt=remote.savedAt;
+      memos=cleanMemos(remote.memos);if(remote.cn&&typeof remote.cn==="object")cnames=remote.cn;savedAt=remote.savedAt;
       localSave();refreshUI();
       if(plain){await push();pushed=true}}
     else if(!remote||plain||remote.savedAt<savedAt||(memos.length&&!remote.savedAt)){
@@ -808,7 +816,7 @@ function parseMemos(t){
   const a=Array.isArray(j)?j:(j&&j.memos);
   if(!Array.isArray(a))throw 0;
   const now=Date.now(),seen=new Set();
-  return a.filter(m=>m&&typeof m==="object").map((m,i)=>({id:typeof m.id==="string"&&m.id?m.id:String(now)+i,title:String(m.title||""),body:String(m.body||""),color:typeof m.color==="string"&&m.color?m.color:COLORS[3],updated:+m.updated||now,created:+m.created||+m.updated||now,locked:m.locked===true,enc:(m.enc&&m.enc.s&&m.enc.i&&m.enc.c)?{s:String(m.enc.s),i:String(m.enc.i),c:String(m.enc.c)}:undefined})).filter(m=>!seen.has(m.id)&&seen.add(m.id));
+  return cleanMemos(a.filter(m=>m&&typeof m==="object").map((m,i)=>({id:typeof m.id==="string"&&m.id?m.id:String(now)+i,title:String(m.title||""),body:String(m.body||""),color:typeof m.color==="string"&&m.color?m.color:COLORS[3],updated:+m.updated||now,created:+m.created||+m.updated||now,locked:m.locked===true,enc:(m.enc&&m.enc.s&&m.enc.i&&m.enc.c)?{s:String(m.enc.s),i:String(m.enc.i),c:String(m.enc.c)}:undefined})).filter(m=>!seen.has(m.id)&&seen.add(m.id)));
 }
 $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   let list;
@@ -875,7 +883,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261213.1459";
+const APP_VER="20261213.1823";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
