@@ -563,7 +563,12 @@ document.addEventListener("pointerdown",e=>{if(!document.querySelector("#sortMen
 let swl=false,swlT=0;
 document.addEventListener("pointercancel",()=>{swl=false},true);
 document.addEventListener("click",e=>{if(swl){swl=false;e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener("scroll",()=>closeMenus(),true);
+/* 指で操作しているスクロールだけメニューを閉じる(勢いで流れている最中のスクロールでは閉じない) */
+let tchOn=false;
+document.addEventListener("touchstart",()=>{tchOn=true},{passive:true,capture:true});
+["touchend","touchcancel"].forEach(t=>document.addEventListener(t,()=>{tchOn=false},{passive:true,capture:true}));
+document.addEventListener("scroll",()=>{if(tchOn)closeMenus()},true);
+document.addEventListener("wheel",()=>closeMenus(),{passive:true,capture:true});
 ["ttl","bd"].forEach(id=>$(id).addEventListener("focus",e=>{if(!editing)e.target.blur()}));
 updSort();
 load();renderList();
@@ -937,7 +942,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261215.1149";
+const APP_VER="20261215.1158";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
