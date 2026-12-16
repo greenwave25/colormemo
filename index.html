@@ -137,8 +137,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 #load>div{background:none;padding:0}
 #lico{width:min(42vw,190px);height:min(42vw,190px);border-radius:22%;display:block}
 #load:not(.pr) .pb,#load:not(.pr) small{visibility:hidden}
-html.andr #load{justify-content:flex-start;padding-top:calc(50vh + min(31vw,120px) + 20px)}
-html.andr #lico{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(62vw,240px);height:min(62vw,240px);border-radius:50%;margin:0;object-fit:cover}
+html.andr #lico{display:none}
 #load p{margin:0 0 14px;font-size:15px}
 .pb{height:6px;border-radius:3px;background:#333;overflow:hidden}
 .pb i{display:block;height:100%;width:0;background:#0a84ff;transition:width .3s}
@@ -957,7 +956,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261216.1556";
+const APP_VER="20261216.1756";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
