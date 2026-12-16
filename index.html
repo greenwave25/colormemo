@@ -147,7 +147,7 @@ html.andr #lico{display:none}
 #barEdit{gap:36px}
 .cell .c{height:5px;flex:none}
 .cell .t{font-size:calc(16px + var(--d));font-weight:700;padding:0;margin:5px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.cell .b{font-size:calc(13px + var(--d));color:var(--sub);padding:4px 7px;overflow:hidden;line-height:1.3;word-break:break-all;white-space:pre-wrap;flex:1}
+.cell .b{font-size:calc(13px + var(--d));color:#d8d8d8;padding:4px 7px;overflow:hidden;line-height:1.3;word-break:break-all;white-space:pre-wrap;flex:1}
 :root{--d:0px}
 .seg{display:flex;gap:6px;margin-top:6px}
 .seg label{flex:1;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:10px;background:#161616;font-size:16px}
@@ -364,7 +364,7 @@ function renderList(){
   const l=$("list");
   const sorted=sortMemos().filter(m=>!cflt||m.color===cflt);
   $("cnt").textContent=sorted.length;updFlt();
-  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 13%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 13%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
+  l.innerHTML=sorted.map(m=>m.locked?`<div class="cell lk" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 10%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="lkc"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>`:`<div class="cell" data-id="${m.id}" style="background:color-mix(in srgb,${m.color} 10%,#0d0d0d)"><div class="c" style="background:${m.color}"></div><div class="t">${esc(m.title||"無題")}</div><div class="b">${esc(m.body)}</div></div>`).join("");
   markMore();
   updSel();
 }
@@ -381,7 +381,7 @@ function updSel(){
   $("selUnlock").style.display=selU?"":"none";
   $("list").classList.toggle("selmode",selMode);
   document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
-    const col=c.querySelector(".c");if(col)c.style.outline=on?"1px solid "+col.style.background:"";if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?18:13)+"%,#0d0d0d)"});
+    const col=c.querySelector(".c");if(col)c.style.outline=on?"1px solid "+col.style.background:"";if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?14:10)+"%,#0d0d0d)"});
 }
 function exitSel(){selMode=false;selU=false;sel.clear();updSel()}
 const L=$("list");
@@ -956,7 +956,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261216.1756";
+const APP_VER="20261217.0834";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
