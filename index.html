@@ -222,6 +222,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     <button class="ib" id="selCancel" aria-label="キャンセル"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <button class="ib" id="selUnlock" aria-label="ロック解除" style="display:none"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-1.5"/></svg></button>
     <button class="ib" id="selLock" aria-label="ロック"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <button class="ib" id="selColor" aria-label="色"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
     <button class="ib" id="selDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
   </div>
 </section>
@@ -379,6 +380,8 @@ function updSel(){
   $("selUnlock").setAttribute("aria-label","ロック解除("+sel.size+")");
   $("selLock").style.display=$("selDel").style.display=selU?"none":"";
   $("selUnlock").style.display=selU?"":"none";
+  $("selColor").setAttribute("aria-label","色("+sel.size+")");
+  $("selColor").disabled=!sel.size;
   $("list").classList.toggle("selmode",selMode);
   document.querySelectorAll("#list .cell").forEach(c=>{const on=sel.has(c.dataset.id);c.classList.toggle("sel",on);
     const col=c.querySelector(".c");if(col)c.style.outline=on?"1px solid "+col.style.background:"";if(col)c.style.background="color-mix(in srgb,"+col.style.background+" "+(on?14:10)+"%,#0d0d0d)"});
@@ -409,7 +412,8 @@ $("selLock").onclick=()=>{if(!sel.size)return;
   if(!PC){toast("パスコードが未設定です","err");return}
   memos.forEach(m=>{if(sel.has(m.id))m.locked=true});save();exitSel();renderList()};
 $("selDel").onclick=async()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
-let delCur=false;
+let delCur=false,bulkC=false;
+$("selColor").onclick=()=>{if(!sel.size)return;bulkC=true;drawColors();show("C")};
 document.querySelectorAll(".bDel").forEach(b=>b.onclick=()=>{$("d2t").textContent="このメモを削除しますか？";delCur=true;$("dlg2").classList.add("on")});
 const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削除"};
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
@@ -545,13 +549,15 @@ $("dNo").onclick=()=>$("dlg").classList.remove("on");
 $("dYes").onclick=()=>{$("dlg").classList.remove("on");home()};
 
 function drawColors(){
-  $("colors").innerHTML=COLORS.map(c=>`<div class="swc" data-c="${c}"><div class="sw ${c===cur.color?"sel":""}" style="background:${c}"></div><div class="swn">${esc(cnames[c]||"")}</div></div>`).join("");
+  let cc=bulkC?null:cur.color;if(bulkC){const cs=new Set(memos.filter(m=>sel.has(m.id)).map(m=>m.color));if(cs.size===1)cc=[...cs][0]}
+  $("colors").innerHTML=COLORS.map(c=>`<div class="swc" data-c="${c}"><div class="sw ${c===cc?"sel":""}" style="background:${c}"></div><div class="swn">${esc(cnames[c]||"")}</div></div>`).join("");
 }
 $("colors").addEventListener("click",e=>{
   const s=e.target.closest(".swc");if(!s)return;
+  if(bulkC){bulkC=false;const c=s.dataset.c;memos.forEach(m=>{if(sel.has(m.id))m.color=c});save();exitSel();renderList();show("A");return}
   cur.color=s.dataset.c;applyColor();show("B");
 });
-$("bBack3").onclick=()=>show("B");
+$("bBack3").onclick=()=>{if(bulkC){bulkC=false;show("A");return}show("B")};
 
 const LOCKI='<svg class="rlk" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function doSearch(){
@@ -956,7 +962,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261217.0834";
+const APP_VER="20261218.1315";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
