@@ -506,14 +506,14 @@ function openMemo(m,edit){
   from=$("D").classList.contains("on")?"D":"A";
   cur={...m};orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);
   $("ttl").value=cur.title;$("bd").value=cur.body;showDates();document.querySelectorAll(".bDel").forEach(b=>b.style.display=cur.id?"":"none");
-  setEdit(edit);applyColor();updLock();$("bOkLk").style.display=cur.id?"none":"";show("B");
+  applyColor();updLock();$("bOkLk").style.display=cur.id?"none":"";show("B");setEdit(edit);
 }
 function setEdit(on){
   editing=on;
   $("ttl").readOnly=!on;$("bd").readOnly=!on;
   $("barEdit").style.display=on?"flex":"none";
   $("barView").style.display=on?"none":"flex";
-  if(on){$("bd").focus({preventScroll:true});window.fitB&&window.fitB(900)}else{$("ttl").blur();$("bd").blur()}
+  if(on){$(cur.id?"bd":"ttl").focus({preventScroll:true});window.fitB&&window.fitB(900)}else{$("ttl").blur();$("bd").blur()}
 }
 function applyColor(){$("cbar").style.background=cur.color;$("ttl").style.background="color-mix(in srgb,"+cur.color+" 13%,#0d0d0d)";$("dts").style.background="color-mix(in srgb,"+cur.color+" 7%,#0d0d0d)"}
 function dirty(){return JSON.stringify([$("ttl").value,$("bd").value,cur.color,!!cur.locked])!==orig}
@@ -523,6 +523,11 @@ function home(){renderList();if(from==="D"){doSearch();show("D")}else show("A")}
 // タイトル欄: Enterで内容欄へ移動／改行を含む貼り付けはタイトルと内容に振り分け
 $("ttl").addEventListener("keydown",e=>{
   if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const b=$("bd");b.focus({preventScroll:true});b.setSelectionRange(0,0);window.fitB&&window.fitB(900)}});
+// 内容欄: 先頭でバックスペースを押したらタイトルの最後へカーソルを移す（文字は消さない）
+$("bd").addEventListener("keydown",e=>{
+  if(!editing||e.key!=="Backspace"||e.isComposing||e.keyCode===229)return;
+  const b=$("bd");if(b.selectionStart!==0||b.selectionEnd!==0)return;
+  e.preventDefault();const t=$("ttl"),n=t.value.length;t.focus({preventScroll:true});t.setSelectionRange(n,n);window.fitB&&window.fitB(900)});
 $("ttl").addEventListener("paste",e=>{
   if(!editing)return;
   const t=((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\r\n?/g,"\n");
@@ -962,7 +967,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261218.1315";
+const APP_VER="20261219.1831";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
