@@ -187,6 +187,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #ttl{background:none;border:none;color:var(--fg);font-size:calc(22px + var(--d));font-weight:700;padding:8px 16px 2px;flex:none;outline:none;width:100%;font-family:inherit}
 #bd{flex:1;border:none;color:var(--fg);font-size:calc(18px + var(--d));padding:14px 16px;outline:none;resize:none;width:100%;font-family:inherit;line-height:calc(28px + var(--d)*1.5);background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='28'%3E%3Cline x1='0' y1='27.5' x2='4' y2='27.5' stroke='%23333'/%3E%3C/svg%3E");background-size:8px calc(28px + var(--d)*1.5);background-position:0 calc(14px + var(--d)*.75);background-attachment:local}
 #cbar{height:6px;flex:none}
+.hlw{position:absolute;overflow:hidden;pointer-events:none;z-index:2;display:none}
+.hlw>div{position:relative;color:transparent;box-sizing:border-box;border:0;margin:0}
+.hlw mark{background:#ffe14d;color:#000;border-radius:2px}
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .swc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .swc .sw{width:100%}
@@ -232,6 +235,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
   <input id="ttl" placeholder="タイトル" maxlength="100">
   <div id="dts"></div>
   <textarea id="bd" placeholder="メモ"></textarea>
+  <div class="hlw" id="hlT"><div></div></div><div class="hlw" id="hlB"><div></div></div>
   <div class="bar" id="barEdit">
     <button class="ib" id="bColor" aria-label="色設定"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button>
     <button class="ib bDel" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
@@ -348,7 +352,7 @@ const $=id=>document.getElementById(id);
 
 function load(){try{memos=cleanMemos(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){memos=[]}}
 function save(){savedAt=Date.now();try{localStorage.setItem("memo:cn",JSON.stringify(cnames));localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}}
+function show(id){if(id!=="B"&&typeof hlClear==="function")hlClear();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}}
 
 function cleanMemos(a){
   if(!Array.isArray(a))return [];
@@ -508,9 +512,34 @@ function openMemo(m,edit){
   cur={...m};orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);
   $("ttl").value=cur.title;$("bd").value=cur.body;showDates();document.querySelectorAll(".bDel").forEach(b=>b.style.display=cur.id?"":"none");
   applyColor();updLock();$("bOkLk").style.display=cur.id?"none":"";show("B");setEdit(edit);
+  hlKey=(from==="D"&&!edit)?$("q").value.trim():"";hlDraw(true);if(hlKey)requestAnimationFrame(()=>hlDraw(true));
 }
+/* 検索結果から開いたメモ: 検索した言葉に黄色の印を付ける（編集を始めたら消す） */
+var hlKey="";
+function hlMark(t,k){const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");let o="",i=0,m,hit=false;while((m=re.exec(t))){hit=true;o+=esc(t.slice(i,m.index))+"<mark>"+esc(m[0])+"</mark>";i=m.index+m[0].length}return hit?o+esc(t.slice(i)):""}
+function hlFit(el,w,multi){
+  const cs=getComputedStyle(el),d=w.firstChild;
+  w.style.left=el.offsetLeft+"px";w.style.top=el.offsetTop+"px";w.style.width=el.clientWidth+"px";w.style.height=el.clientHeight+"px";
+  ["fontFamily","fontSize","fontWeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft"].forEach(k=>d.style[k]=cs[k]);
+  if(multi){d.style.lineHeight=cs.lineHeight;d.style.whiteSpace="pre-wrap";d.style.overflowWrap="break-word";d.style.wordBreak="normal";d.style.width=el.clientWidth+"px"}
+  else{d.style.lineHeight=(el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))+"px";d.style.whiteSpace="pre";d.style.width="max-content";d.style.minWidth=el.clientWidth+"px"}
+}
+function hlScroll(){const b=$("bd"),t=$("ttl");$("hlB").firstChild.style.transform="translateY("+(-b.scrollTop)+"px)";$("hlT").firstChild.style.transform="translateX("+(-t.scrollLeft)+"px)"}
+function hlDraw(jump){
+  const pairs=[["ttl","hlT",false],["bd","hlB",true]];
+  pairs.forEach(([id,hid,multi])=>{const el=$(id),w=$(hid),h=hlKey?hlMark(el.value,hlKey):"";
+    if(!h){w.style.display="none";w.firstChild.innerHTML="";return}
+    w.firstChild.innerHTML=h+(multi?"\n":"");w.style.display="block";hlFit(el,w,multi)});
+  if(jump&&hlKey){const b=$("bd"),mk=$("hlB").querySelector("mark");if(mk)b.scrollTop=Math.max(0,mk.offsetTop-b.clientHeight/3);else b.scrollTop=0}
+  hlScroll();
+}
+function hlClear(){if(!hlKey)return;hlKey="";hlDraw(false)}
+$("bd").addEventListener("scroll",()=>{if(hlKey)hlScroll()},{passive:true});
+$("ttl").addEventListener("scroll",()=>{if(hlKey)hlScroll()},{passive:true});
+window.addEventListener("resize",()=>{if(hlKey)hlDraw(false)});
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(hlKey)hlDraw(false)});
 function setEdit(on){
-  editing=on;
+  editing=on;if(on&&hlKey)hlClear();
   $("ttl").readOnly=!on;$("bd").readOnly=!on;
   $("barEdit").style.display=on?"flex":"none";
   $("barView").style.display=on?"none":"flex";
@@ -992,7 +1021,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261220.1033";
+const APP_VER="20261220.1111";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
