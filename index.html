@@ -189,6 +189,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #cbar{height:6px;flex:none}
 .hlw{position:absolute;overflow:hidden;pointer-events:none;z-index:2;display:none}
 .hlw>div{position:relative;color:transparent;box-sizing:border-box;border:0;margin:0}
+#hlB{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;background-attachment:local}
+#hlB>div{color:var(--fg);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .hlw mark{background:#ffe14d;color:#000;border-radius:2px}
 #colors{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;align-content:start;overflow-y:auto}
 .swc{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
@@ -517,24 +519,27 @@ function openMemo(m,edit){
 /* 検索結果から開いたメモ: 検索した言葉に黄色の印を付ける（編集を始めたら消す） */
 var hlKey="";
 function hlMark(t,k){const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");let o="",i=0,m,hit=false;while((m=re.exec(t))){hit=true;o+=esc(t.slice(i,m.index))+"<mark>"+esc(m[0])+"</mark>";i=m.index+m[0].length}return hit?o+esc(t.slice(i)):""}
+/* タイトル: 入力欄の上に印だけ重ねる／内容: 印付きの文章を入力欄の代わりに表示し、それ自体をスクロールさせる（ずれ・揺れを防ぐ） */
 function hlFit(el,w,multi){
   const cs=getComputedStyle(el),d=w.firstChild;
-  w.style.left=el.offsetLeft+"px";w.style.top=el.offsetTop+"px";w.style.width=el.clientWidth+"px";w.style.height=el.clientHeight+"px";
+  w.style.left=el.offsetLeft+"px";w.style.top=el.offsetTop+"px";
   ["fontFamily","fontSize","fontWeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft"].forEach(k=>d.style[k]=cs[k]);
-  if(multi){d.style.lineHeight=cs.lineHeight;d.style.whiteSpace="pre-wrap";d.style.overflowWrap="break-word";d.style.wordBreak="normal";d.style.width=el.clientWidth+"px"}
-  else{d.style.lineHeight=(el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))+"px";d.style.whiteSpace="pre";d.style.width="max-content";d.style.minWidth=el.clientWidth+"px"}
+  if(multi){w.style.width=el.offsetWidth+"px";w.style.height=el.offsetHeight+"px";
+    w.style.backgroundImage=cs.backgroundImage;w.style.backgroundSize=cs.backgroundSize;w.style.backgroundPosition=cs.backgroundPosition;
+    d.style.lineHeight=cs.lineHeight;d.style.whiteSpace="pre-wrap";d.style.overflowWrap="break-word";d.style.wordBreak="normal";d.style.width="auto"}
+  else{w.style.width=el.clientWidth+"px";w.style.height=el.clientHeight+"px";
+    d.style.lineHeight=(el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))+"px";d.style.whiteSpace="pre";d.style.width="max-content";d.style.minWidth=el.clientWidth+"px"}
 }
-function hlScroll(){const b=$("bd"),t=$("ttl");$("hlB").firstChild.style.transform="translateY("+(-b.scrollTop)+"px)";$("hlT").firstChild.style.transform="translateX("+(-t.scrollLeft)+"px)"}
+function hlScroll(){const t=$("ttl");$("hlT").firstChild.style.transform="translateX("+(-t.scrollLeft)+"px)"}
 function hlDraw(jump){
-  const pairs=[["ttl","hlT",false],["bd","hlB",true]];
-  pairs.forEach(([id,hid,multi])=>{const el=$(id),w=$(hid),h=hlKey?hlMark(el.value,hlKey):"";
-    if(!h){w.style.display="none";w.firstChild.innerHTML="";return}
-    w.firstChild.innerHTML=h+(multi?"\n":"");w.style.display="block";hlFit(el,w,multi)});
-  if(jump&&hlKey){const b=$("bd"),mk=$("hlB").querySelector("mark");if(mk)b.scrollTop=Math.max(0,mk.offsetTop-b.clientHeight/3);else b.scrollTop=0}
+  const b=$("bd"),wb=$("hlB"),st=wb.style.display==="block"?wb.scrollTop:b.scrollTop;
+  [["ttl","hlT",false],["bd","hlB",true]].forEach(([id,hid,multi])=>{const el=$(id),w=$(hid),h=hlKey?hlMark(el.value,hlKey):"";
+    if(!h){if(multi&&w.style.display==="block")b.scrollTop=w.scrollTop;w.style.display="none";w.firstChild.innerHTML="";if(multi)b.style.visibility="";return}
+    w.firstChild.innerHTML=h+(multi?"\n":"");w.style.display="block";hlFit(el,w,multi);if(multi)b.style.visibility="hidden"});
+  if(wb.style.display==="block"){const mk=wb.querySelector("mark");wb.scrollTop=jump?(mk?Math.max(0,mk.offsetTop-wb.clientHeight/3):0):st}
   hlScroll();
 }
 function hlClear(){if(!hlKey)return;hlKey="";hlDraw(false)}
-$("bd").addEventListener("scroll",()=>{if(hlKey)hlScroll()},{passive:true});
 $("ttl").addEventListener("scroll",()=>{if(hlKey)hlScroll()},{passive:true});
 window.addEventListener("resize",()=>{if(hlKey)hlDraw(false)});
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(hlKey)hlDraw(false)});
@@ -1021,7 +1026,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261220.1111";
+const APP_VER="20261220.1119";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
@@ -1069,7 +1074,7 @@ document.getElementById("appVer").textContent=APP_VER;
   },{passive:false,capture:true});
   v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
   window.addEventListener("scroll",fit);
-  B.addEventListener("touchmove",e=>{if(e.target.id!=="bd")e.preventDefault()},{passive:false});
+  B.addEventListener("touchmove",e=>{if(e.target.id!=="bd"&&!(e.target.closest&&e.target.closest("#hlB")))e.preventDefault()},{passive:false});
   fit();
 })();
 </script>
