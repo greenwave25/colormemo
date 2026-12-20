@@ -360,7 +360,8 @@ function cleanMemos(a){
     seen.add(id);m.id=id;return m})}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 /* 一覧を切り替えたとき、勢いで流れているスクロールを止めて先頭に戻し、描画の取りこぼしを防ぐ */
-function listTop(){const l=$("list");l.style.overflowY="hidden";l.scrollTop=0;void l.offsetHeight;l.style.overflowY="";requestAnimationFrame(()=>{l.scrollTop=0})}
+let glideId=0;function glideStop(){if(glideId){cancelAnimationFrame(glideId);glideId=0}}
+function listTop(){glideStop();const l=$("list");l.style.overflowY="hidden";l.scrollTop=0;void l.offsetHeight;l.style.overflowY="";requestAnimationFrame(()=>{l.scrollTop=0})}
 function renderList(){
   const l=$("list");
   const sorted=sortMemos().filter(m=>!cflt||m.color===cflt);
@@ -596,8 +597,20 @@ document.addEventListener("wheel",()=>closeMenus(),{passive:true,capture:true});
 if(document.documentElement.classList.contains("andr")){
   const SEL=".top button,#addBar button,#selBar button";
   let lsT=0,pb=null,px=0,py=0,skT=0;
-  $("list").addEventListener("scroll",()=>{lsT=Date.now()},{passive:true});
-  document.addEventListener("pointerdown",e=>{pb=null;if(e.pointerType!=="touch"||Date.now()-lsT>150||!e.target.closest)return;const b=e.target.closest(SEL);if(b){pb=b;px=e.clientX;py=e.clientY}},true);
+  const L2=$("list"),smp=[];
+  L2.addEventListener("scroll",()=>{const t=performance.now();lsT=Date.now();smp.push([t,L2.scrollTop]);while(smp.length&&t-smp[0][0]>100)smp.shift()},{passive:true});
+  /* 触れた時点で止まってしまうので、止まる前の速さで流し直し、だんだん遅くして止める */
+  const glide=()=>{const t=performance.now(),q=smp.filter(x=>t-x[0]<=100);if(q.length<2)return;const dt=q[q.length-1][0]-q[0][0];if(dt<8)return;
+    let v=(q[q.length-1][1]-q[0][1])/dt,lt=t,y=L2.scrollTop;if(Math.abs(v)<.1)return;glideStop();
+    const step=n=>{const d=Math.min(n-lt,40);lt=n;if(!L2.offsetParent){glideId=0;return}y+=v*d;v*=Math.pow(.9965,d);
+      const mx=L2.scrollHeight-L2.clientHeight;if(y<0)y=0;if(y>mx)y=mx;L2.scrollTop=y;
+      if(Math.abs(v)<.02||y<=0||y>=mx){glideId=0;return}glideId=requestAnimationFrame(step)};
+    glideId=requestAnimationFrame(step)};
+  /* 流し直し中にメモに触れたときは、止めるだけで開かない */
+  let gsT=0;
+  L2.addEventListener("pointerdown",()=>{if(glideId){glideStop();gsT=Date.now()}},true);
+  L2.addEventListener("click",e=>{if(gsT&&Date.now()-gsT<800){gsT=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+  document.addEventListener("pointerdown",e=>{pb=null;if(e.pointerType!=="touch"||Date.now()-lsT>150||!e.target.closest)return;const b=e.target.closest(SEL);if(b){pb=b;px=e.clientX;py=e.clientY;glide()}},true);
   document.addEventListener("pointercancel",()=>{pb=null},true);
   document.addEventListener("pointerup",e=>{const b=pb;pb=null;if(!b||swl||Math.abs(e.clientX-px)>10||Math.abs(e.clientY-py)>10)return;const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest||t.closest(SEL)!==b)return;skT=Date.now();setTimeout(()=>b.click(),0)},true);
   /* 本来のタップも届いた場合に、2回押したことにならないようにする */
@@ -979,7 +992,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261220.1006";
+const APP_VER="20261220.1017";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
