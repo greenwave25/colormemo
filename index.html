@@ -591,6 +591,18 @@ document.addEventListener("touchmove",e=>{if(!e.target.closest||!e.target.closes
 ["touchend","touchcancel"].forEach(t=>document.addEventListener(t,()=>{tchOn=false},{passive:true,capture:true}));
 document.addEventListener("scroll",()=>{if(tchOn)closeMenus()},true);
 document.addEventListener("wheel",()=>closeMenus(),{passive:true,capture:true});
+/* Androidでは、勢いで流れているスクロール中のタップが「止める操作」だけになりボタンが効かないため、
+   スクロール中に触れて同じボタンの上で離したときは、こちらでボタンを押す(メモのマスは対象外で、止まるだけ) */
+if(document.documentElement.classList.contains("andr")){
+  const SEL=".top button,#addBar button,#selBar button";
+  let lsT=0,pb=null,px=0,py=0,skT=0;
+  $("list").addEventListener("scroll",()=>{lsT=Date.now()},{passive:true});
+  document.addEventListener("pointerdown",e=>{pb=null;if(e.pointerType!=="touch"||Date.now()-lsT>150||!e.target.closest)return;const b=e.target.closest(SEL);if(b){pb=b;px=e.clientX;py=e.clientY}},true);
+  document.addEventListener("pointercancel",()=>{pb=null},true);
+  document.addEventListener("pointerup",e=>{const b=pb;pb=null;if(!b||swl||Math.abs(e.clientX-px)>10||Math.abs(e.clientY-py)>10)return;const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest||t.closest(SEL)!==b)return;skT=Date.now();setTimeout(()=>b.click(),0)},true);
+  /* 本来のタップも届いた場合に、2回押したことにならないようにする */
+  document.addEventListener("click",e=>{if(skT&&e.isTrusted&&Date.now()-skT<600){skT=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+}
 ["ttl","bd"].forEach(id=>$(id).addEventListener("focus",e=>{if(!editing)e.target.blur()}));
 updSort();
 load();renderList();
@@ -967,7 +979,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261219.2250";
+const APP_VER="20261220.1006";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
