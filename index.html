@@ -205,6 +205,12 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .verbox .vn{font-size:17px;font-weight:700}
 .verbox .vv{margin-left:auto;color:var(--sub);font-size:15px;font-variant-numeric:tabular-nums}
 .head{padding:16px;font-size:16px;color:var(--sub);text-align:center}
+#exd{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
+#exd.on{display:flex}
+#exd>div{background:#1c1c1e;border-radius:14px;padding:22px;width:290px;text-align:center}
+#exd p{margin:0 0 18px;font-size:15px;white-space:pre-line;line-height:1.5}
+#exd button{font-size:16px;padding:10px 16px;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);margin:0 4px}
+#exd button.y{background:#0a84ff;color:#fff}
 #dlg,#dlg2{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
 #dlg.on,#dlg2.on{display:flex}
 #dlg div,#dlg2 div{background:#1c1c1e;border-radius:14px;padding:22px;width:280px;text-align:center}
@@ -215,7 +221,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 @media (orientation:landscape) and (max-height:500px){
 /* 横向き: どの画面も、メモ一覧のマスの左端〜右端の中に収める */
 :root{--sl:max(5px,env(safe-area-inset-left,0px));--sr:max(5px,env(safe-area-inset-right,0px))}
-.screen,#cnd,#pcd,#load,#dlg,#dlg2{padding-left:var(--sl);padding-right:var(--sr)}
+.screen,#cnd,#pcd,#load,#dlg,#dlg2,#exd{padding-left:var(--sl);padding-right:var(--sr)}
 #list{padding-left:0;padding-right:0}
 #list .cell{outline-offset:-1px}
 #sortMenu,#viewMenu,#fltMenu{right:var(--sr)}
@@ -276,6 +282,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
     <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
     <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
+    <button class="sbtn initbtn" id="rExN" type="button"><div class="itl"><span>エクスポートのお知らせ</span><span class="chev">›</span></div><div class="irow"><span class="ik">お知らせの目安</span><span class="iv" id="xv1"></span></div><div class="irow"><span class="ik">前回のエクスポート</span><span class="iv" id="xv2"></span></div></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
   </div>
   <div class="bar obar"><button id="eBack">戻る</button></div>
@@ -319,6 +326,21 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
   <div class="bar obar"><button id="gBack">戻る</button></div>
 </section>
 
+<section class="screen" id="X">
+  <div class="head">エクスポートのお知らせ</div>
+  <div class="form">
+    <div class="hint" style="margin-top:4px">次のどちらかになったら、アプリを開いたときに「エクスポートしませんか？」とお知らせします。メモを変えていないときは、お知らせしません。</div>
+    <label class="f fh">前回のエクスポートからの日数</label>
+    <div class="seg" id="xdSeg"></div>
+    <label class="f fh">前回のエクスポートからメモを変えた回数</label>
+    <div class="seg" id="xcSeg"></div>
+    <div class="hint">メモを作る・直す・消す、色を変える、ロックを付ける・外すと、1回と数えます（まとめて選んで変えたときも1回です）。</div>
+    <label class="f fh">いまの状態</label>
+    <div class="hint" id="xst" style="white-space:pre-line"></div>
+  </div>
+  <div class="bar obar"><button id="xBack">戻る</button></div>
+</section>
+
 <input type="file" id="fp" accept=".json,.dat,.txt,application/json,text/plain" hidden>
 
 <section class="screen" id="D">
@@ -340,6 +362,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="cnd"><div class="bx"><div class="tl"><i id="cnDot"></i><span>色の名称</span></div><input id="cnIn" maxlength="12" placeholder="名称（未入力で名称なし）" autocomplete="off"><div class="ht">12文字まで。空にして決定すると名称を消せます。</div><div class="bt"><button id="cnNo">キャンセル</button><button id="cnOk">決定</button></div></div></div>
+<div id="exd"><div><p id="exT"></p><button id="exNo">あとで</button><button class="y" id="exYes">エクスポート</button></div></div>
 <div id="dlg2"><div><p id="d2t"></p><button id="d2No">キャンセル</button><button class="d" id="d2Yes">削除</button></div></div>
 
 <script>
@@ -367,7 +390,7 @@ const $=id=>document.getElementById(id);
 
 function load(){try{memos=cleanMemos(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){memos=[]}}
 function save(){savedAt=Date.now();try{localStorage.setItem("memo:cn",JSON.stringify(cnames));localStorage.setItem(KEY,JSON.stringify(memos));localStorage.setItem(TS,String(savedAt))}catch(e){}sched()}
-function show(id){if(id!=="B"&&typeof hlClear==="function")hlClear();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}}
+function show(id){if(id!=="B"&&typeof hlClear==="function")hlClear();document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="A"&&typeof markMore==="function"){markMore();requestAnimationFrame(markMore)}if(id==="A"&&typeof exCheck==="function")setTimeout(exCheck,400)}
 
 function cleanMemos(a){
   if(!Array.isArray(a))return [];
@@ -427,10 +450,10 @@ L.addEventListener("click",async e=>{
 $("selCancel").onclick=exitSel;
 $("selUnlock").onclick=async()=>{if(!sel.size)return;
   if(!await askPc("パスコード入力"))return;
-  memos.forEach(m=>{if(sel.has(m.id))m.locked=false});save();exitSel();renderList()};
+  memos.forEach(m=>{if(sel.has(m.id))m.locked=false});exBump();save();exitSel();renderList()};
 $("selLock").onclick=()=>{if(!sel.size)return;
   if(!PC){toast("パスコードが未設定です","err");return}
-  memos.forEach(m=>{if(sel.has(m.id))m.locked=true});save();exitSel();renderList()};
+  memos.forEach(m=>{if(sel.has(m.id))m.locked=true});exBump();save();exitSel();renderList()};
 $("selDel").onclick=async()=>{if(!sel.size)return;$("d2t").textContent=sel.size+"件のメモを削除しますか？";$("dlg2").classList.add("on")};
 let delCur=false,bulkC=false;
 $("selColor").onclick=()=>{if(!sel.size)return;bulkC=true;drawColors();show("C")};
@@ -439,9 +462,9 @@ const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削�
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
   if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
-  if(impData){const n=impData.length;memos=impData;impData=null;if(impNames){cnames={};COLORS.forEach(c=>{if(typeof impNames[c]==="string"&&impNames[c])cnames[c]=impNames[c].slice(0,12)})}impNames=null;save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
-  if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);save();d2Close();home();return}
-  memos=memos.filter(m=>!sel.has(m.id));save();d2Close();exitSel();renderList()};
+  if(impData){const n=impData.length;memos=impData;impData=null;if(impNames){cnames={};COLORS.forEach(c=>{if(typeof impNames[c]==="string"&&impNames[c])cnames[c]=impNames[c].slice(0,12)})}impNames=null;exBase();save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
+  if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);exBump();save();d2Close();home();return}
+  memos=memos.filter(m=>!sel.has(m.id));exBump();save();d2Close();exitSel();renderList()};
 $("add").onclick=()=>openMemo({id:null,title:"",body:"",color:cflt||COLORS[3]},true);
 
 // ---- パスコードロック
@@ -497,13 +520,13 @@ function updPc(){const e=$("pcv");if(e)e.textContent=PC?"設定済み":"未設�
 $("bLock").onclick=async()=>{
   const i=memos.findIndex(x=>x.id===cur.id);if(i<0)return;
   if(!cur.locked&&!PC){toast("パスコードが未設定です","err");return}
-  cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);save();updLock();
+  cur.locked=!cur.locked;memos[i].locked=cur.locked;orig=JSON.stringify([cur.title,cur.body,cur.color,!!cur.locked]);exBump();save();updLock();
   if(cur.locked){home()}};
 $("rPc").onclick=async()=>{
   if(PC){
     for(;;){
       const v=await pcPrompt("パスコード入力");if(v===null)return;
-      if(v==="0000"){setPc(null);memos.forEach(m=>{m.locked=false});save();renderList();toast("パスコードをリセットしました","ok");return}
+      if(v==="0000"){setPc(null);memos.forEach(m=>{m.locked=false});exBump();save();renderList();toast("パスコードをリセットしました","ok");return}
       if(await hashPc(v,PC.s)===PC.h)break;
       toast("パスコードが違います","err")}
     const n=await pcPrompt("新しいパスコード（空欄で解除）",{empty:true});
@@ -592,7 +615,7 @@ function commit(){
   cur.title=$("ttl").value;cur.body=$("bd").value;const now=Date.now();if(cur.id)cur.created=cr(cur);cur.updated=now;
   if(cur.id){const i=memos.findIndex(x=>x.id===cur.id);memos[i]=cur}
   else{cur.id=String(now)+Math.random().toString(36).slice(2,6);cur.created=now;memos.push(cur)}
-  save();home();
+  exBump();save();home();
 }
 $("bOk").onclick=commit;
 $("bOkLk").onclick=()=>{if(!PC){toast("パスコードが未設定です","err");return}cur.locked=true;commit()};
@@ -607,7 +630,7 @@ function drawColors(){
 }
 $("colors").addEventListener("click",e=>{
   const s=e.target.closest(".swc");if(!s)return;
-  if(bulkC){bulkC=false;const c=s.dataset.c;memos.forEach(m=>{if(sel.has(m.id))m.color=c});save();exitSel();renderList();show("A");return}
+  if(bulkC){bulkC=false;const c=s.dataset.c;memos.forEach(m=>{if(sel.has(m.id))m.color=c});exBump();save();exitSel();renderList();show("A");return}
   cur.color=s.dataset.c;applyColor();show("B");
 });
 $("bBack3").onclick=()=>{if(bulkC){bulkC=false;show("A");return}show("B")};
@@ -950,18 +973,56 @@ async function parseImport(t){
   catch(e){throw {msg:"合言葉が違います"}}
   try{return parseMemos(inner)}catch(e){throw {msg:"読み込めないファイルです"}}}
 function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-$("rExp").onclick=async()=>{
-  if(!hasPw()){toast(pwMsg(),"err");return}
+async function doExport(){
+  if(!hasPw()){toast(pwMsg(),"err");return false}
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=await exportText();
+  const ok=()=>{exDone();toast("エクスポートしました","ok");return true};
   try{
     if(matchMedia("(pointer:coarse)").matches&&navigator.share&&navigator.canShare){
       const f=new File([body],name,{type:"application/json"});
-      if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast("エクスポートしました","ok");return}}
-    dlFile(body,name);toast("エクスポートしました","ok")}
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return ok()}}
+    dlFile(body,name);return ok()}
   catch(e){
-    if(e&&e.name==="AbortError")return;
-    try{dlFile(body,name);toast("エクスポートしました","ok")}catch(e2){toast("エクスポートに失敗しました","err")}}
-};
+    if(e&&e.name==="AbortError")return false;
+    try{dlFile(body,name);return ok()}catch(e2){toast("エクスポートに失敗しました","err");return false}}
+}
+$("rExp").onclick=()=>doExport();
+// ---- エクスポートのお知らせ（記録は端末内だけ。メモ・ドライブ・エクスポートのファイルには入れない）
+const XD_L=[3,7,14,30,0],XC_L=[10,20,50,0];
+const exGetN=(k,def,list)=>{const v=ls(k);const n=v===null?def:parseInt(v,10);return list.includes(n)?n:def};
+const exDays=()=>exGetN("memo:exD",30,XD_L),exCnt=()=>exGetN("memo:exC",20,XC_L);
+const exAt=()=>+ls("memo:exAt")||0,exN=()=>+ls("memo:exN")||0,exLast=()=>+ls("memo:exLast")||0;
+if(!exAt())ls("memo:exAt",String(Date.now()));
+function exBump(){ls("memo:exN",String(exN()+1))}
+function exBase(){ls("memo:exAt",String(Date.now()));ls("memo:exN","0")}
+function exDone(){exBase();ls("memo:exLast",String(Date.now()));exSkip=false;updExN()}
+let exSkip=false,exTry=0;
+function exDue(){const n=exN();if(n<=0)return "";const d=exDays(),c=exCnt();
+  if(c&&n>=c)return (exLast()?"前回のエクスポートから\n":"")+"メモを"+n+"回変えました。";
+  if(d&&Date.now()-exAt()>=d*86400000)return exLast()?"前回のエクスポートから\n"+Math.max(d,Math.floor((Date.now()-exLast())/86400000))+"日たちました。":"まだエクスポートしていません。";
+  return ""}
+function exBusy(){if(!$("A").classList.contains("on")||document.visibilityState!=="visible"||(typeof selMode!=="undefined"&&selMode))return true;
+  if(typeof redirecting!=="undefined"&&redirecting)return true;
+  return ["load","dlg","dlg2","pcd","cnd","exd","sortMenu","viewMenu","fltMenu"].some(i=>{const e=$(i);return e&&e.classList.contains("on")})}
+function exCheck(){if(exSkip)return;const t=exDue();if(!t)return;
+  if(exBusy()){if($("load").classList.contains("on")&&exTry<30){exTry++;setTimeout(exCheck,1000)}return}
+  exTry=0;$("exT").textContent=t+"\n控えを残すために\nエクスポートしませんか？";$("exd").classList.add("on")}
+$("exNo").onclick=()=>{$("exd").classList.remove("on");exBase();updExN()};
+$("exYes").onclick=async()=>{$("exd").classList.remove("on");if(!await doExport())exSkip=true};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")exSkip=false;else setTimeout(exCheck,800)});
+const fmtD=t=>{const d=new Date(t);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()};
+function updExN(){const d=exDays(),c=exCnt();
+  $("xv1").textContent=(!d&&!c)?"知らせない":[d?d+"日":"",c?c+"回":""].filter(Boolean).join("・");
+  $("xv2").textContent=exLast()?fmtD(exLast()):"まだありません";
+  $("xst").textContent=(exLast()?"前回のエクスポート："+fmtD(exLast()):"まだエクスポートしていません（"+fmtD(exAt())+"から数えています）")+"\nその後にメモを変えた回数："+exN()+"回"}
+$("xdSeg").innerHTML=XD_L.map(v=>'<label><input type="radio" name="xd" value="'+v+'"><span>'+(v?v+"日":"しない")+'</span></label>').join("");
+$("xcSeg").innerHTML=XC_L.map(v=>'<label><input type="radio" name="xc" value="'+v+'"><span>'+(v?v+"回":"しない")+'</span></label>').join("");
+$("xdSeg").onchange=e=>{ls("memo:exD",e.target.value);updExN()};
+$("xcSeg").onchange=e=>{ls("memo:exC",e.target.value);updExN()};
+$("rExN").onclick=()=>{document.querySelector('input[name=xd][value="'+exDays()+'"]').checked=true;document.querySelector('input[name=xc][value="'+exCnt()+'"]').checked=true;updExN();show("X")};
+$("xBack").onclick=()=>{updExN();show("E")};
+updExN();
+setTimeout(exCheck,1500);
 $("rImp").onclick=()=>$("fp").click();
 let impNames=null;
 function parseMemos(t){
@@ -1021,7 +1082,7 @@ $("fltMenu").addEventListener("click",e=>{
 let cnCol="";
 function editCn(c){closeMenus();cnCol=c;$("cnDot").style.background=c;$("cnIn").value=cnames[c]||"";$("cnd").classList.add("on");setTimeout(()=>$("cnIn").focus(),50)}
 $("cnNo").onclick=()=>$("cnd").classList.remove("on");
-$("cnOk").onclick=()=>{const v=$("cnIn").value.trim().slice(0,12);if(v)cnames[cnCol]=v;else delete cnames[cnCol];$("cnd").classList.remove("on");save();renderList()};
+$("cnOk").onclick=()=>{const v=$("cnIn").value.trim().slice(0,12);if(v)cnames[cnCol]=v;else delete cnames[cnCol];$("cnd").classList.remove("on");exBump();save();renderList()};
 $("cnIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$("cnOk").click()}});
 updView();
 let loadT=null;
@@ -1039,7 +1100,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.1540";
+const APP_VER="20261221.2215";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
