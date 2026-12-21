@@ -280,8 +280,8 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末のパスコードも未設定に戻り、ロックしたメモのロックも解除されるのでご注意ください。</small></button>
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
-    <button class="sbtn" id="rExp" type="button">バックアップを作る<small>メモをファイルに保存します</small></button>
-    <button class="sbtn" id="rImp" type="button">バックアップから戻す<small>バックアップのファイルからメモを戻し、今のメモをすべて置き換えます</small></button>
+    <button class="sbtn" id="rExp" type="button">バックアップを作る<small>すべてのメモのバックアップをファイルに作成します</small></button>
+    <button class="sbtn" id="rImp" type="button">バックアップから戻す<small>バックアップファイルからメモを復元します。今のメモはすべて置き換わります</small></button>
     <button class="sbtn initbtn" id="rExN" type="button"><div class="itl"><span>バックアップのお知らせ設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">お知らせの目安</span><span class="iv" id="xv1"></span></div><div class="irow"><span class="ik">前回のバックアップ</span><span class="iv" id="xv2"></span></div></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
   </div>
@@ -1100,7 +1100,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.2231";
+const APP_VER="20261221.2242";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
