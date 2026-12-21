@@ -280,9 +280,9 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     <button class="sbtn initbtn" id="rDisp" type="button"><div class="itl"><span>画面設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">文字サイズ</span><span class="iv" id="dv1"></span></div></button>
     <button class="sbtn initbtn" id="rPc" type="button"><div class="itl"><span>パスコード</span><span class="chev">›</span></div><div class="irow"><span class="ik">メモのロック用（数字4桁）</span><span class="iv" id="pcv"></span></div><small>パスコードを忘れたときは、「0000」を入力するとパスコードを未設定状態に戻せます。<br>ただし、他の端末のパスコードも未設定に戻り、ロックしたメモのロックも解除されるのでご注意ください。</small></button>
     <label class="sbtn" id="rTrim"><span style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="trimPaste" style="width:20px;height:20px;flex:none"><span>貼り付け時に内容先頭の空行を除く</span></span><small>タイトル欄に複数行を貼り付けたとき、内容の先頭の空行を取り除きます（移行用）</small></label>
-    <button class="sbtn" id="rImp" type="button">インポート<small>ファイルからメモを取り込み、現在のメモをすべて置き換えます</small></button>
-    <button class="sbtn" id="rExp" type="button">エクスポート<small>メモをファイルに書き出します</small></button>
-    <button class="sbtn initbtn" id="rExN" type="button"><div class="itl"><span>エクスポートのお知らせ</span><span class="chev">›</span></div><div class="irow"><span class="ik">お知らせの目安</span><span class="iv" id="xv1"></span></div><div class="irow"><span class="ik">前回のエクスポート</span><span class="iv" id="xv2"></span></div></button>
+    <button class="sbtn" id="rExp" type="button">バックアップを作る<small>メモをファイルに保存します</small></button>
+    <button class="sbtn" id="rImp" type="button">バックアップから戻す<small>バックアップのファイルからメモを戻し、今のメモをすべて置き換えます</small></button>
+    <button class="sbtn initbtn" id="rExN" type="button"><div class="itl"><span>バックアップのお知らせ設定</span><span class="chev">›</span></div><div class="irow"><span class="ik">お知らせの目安</span><span class="iv" id="xv1"></span></div><div class="irow"><span class="ik">前回のバックアップ</span><span class="iv" id="xv2"></span></div></button>
     <label class="f">保存データの保護</label><div class="hint" id="pst">確認中…</div>
   </div>
   <div class="bar obar"><button id="eBack">戻る</button></div>
@@ -295,7 +295,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="g" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">Googleに保存する</label>
     <div class="hint">メモをGoogleに暗号化して保存します。他の端末とも同じメモを使えます。</div>
     <label class="f" style="font-size:16px;color:var(--fg);margin-top:12px"><input type="radio" name="smode" value="l" style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">この端末だけで使う</label>
-    <div class="hint">メモはこの端末の中だけに保存されます。大事なメモは、エクスポートで残してください。</div>
+    <div class="hint">メモはこの端末の中だけに保存されます。大事なメモは、バックアップを作って残してください。</div>
     <div id="gblk">
     <label class="f fh">Googleアカウント<small>（Gmailメールアドレス）</small></label>
     <input type="email" id="acct" placeholder="例: example@gmail.com" autocomplete="off" autocapitalize="off">
@@ -305,7 +305,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
     </div>
     <label class="f fh">暗号化の合言葉<small>（12文字以上）</small></label>
     <input type="password" id="epw" autocomplete="off" autocapitalize="off">
-    <div class="hint" id="pwhint">データはこの合言葉で暗号化（AES-256）されます。<br>エクスポートのファイルも、同じ合言葉で暗号化されます。<br>他の端末を使用するときは、同じ合言葉を設定してください。</div>
+    <div class="hint" id="pwhint">データはこの合言葉で暗号化（AES-256）されます。<br>バックアップのファイルも、同じ合言葉で暗号化されます。<br>他の端末を使用するときは、同じ合言葉を設定してください。</div>
     <button class="sbtn" id="rebuildBtn" type="button">データ再作成<small>Googleアカウントや合言葉を変更したとき、合言葉を忘れたときにデータを作成し直します。</small></button>
   </div>
   <div class="bar obar"><button id="iBack">戻る</button></div>
@@ -327,12 +327,12 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 </section>
 
 <section class="screen" id="X">
-  <div class="head">エクスポートのお知らせ</div>
+  <div class="head">バックアップのお知らせ設定</div>
   <div class="form">
-    <div class="hint" style="margin-top:4px">次のどちらかになったら、アプリを開いたときに「エクスポートしませんか？」とお知らせします。メモを変えていないときは、お知らせしません。</div>
-    <label class="f fh">前回のエクスポートからの日数</label>
+    <div class="hint" style="margin-top:4px">次のどちらかになったら、アプリを開いたときに「バックアップを作りませんか？」とお知らせします。メモを変えていないときは、お知らせしません。</div>
+    <label class="f fh">前回のバックアップからの日数</label>
     <div class="seg" id="xdSeg"></div>
-    <label class="f fh">前回のエクスポートからメモを変えた回数</label>
+    <label class="f fh">前回のバックアップからメモを変えた回数</label>
     <div class="seg" id="xcSeg"></div>
     <div class="hint">メモを作る・直す・消す、色を変える、ロックを付ける・外すと、1回と数えます（まとめて選んで変えたときも1回です）。</div>
     <label class="f fh">いまの状態</label>
@@ -362,7 +362,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 <div id="ts"></div>
 <span id="sync" hidden></span><span id="sv" hidden></span>
 <div id="cnd"><div class="bx"><div class="tl"><i id="cnDot"></i><span>色の名称</span></div><input id="cnIn" maxlength="12" placeholder="名称（未入力で名称なし）" autocomplete="off"><div class="ht">12文字まで。空にして決定すると名称を消せます。</div><div class="bt"><button id="cnNo">キャンセル</button><button id="cnOk">決定</button></div></div></div>
-<div id="exd"><div><p id="exT"></p><button id="exNo">あとで</button><button class="y" id="exYes">エクスポート</button></div></div>
+<div id="exd"><div><p id="exT"></p><button id="exNo">あとで</button><button class="y" id="exYes">作る</button></div></div>
 <div id="dlg2"><div><p id="d2t"></p><button id="d2No">キャンセル</button><button class="d" id="d2Yes">削除</button></div></div>
 
 <script>
@@ -462,7 +462,7 @@ const d2Close=()=>{$("dlg2").classList.remove("on");$("d2Yes").textContent="削�
 $("d2No").onclick=()=>{delCur=false;impData=null;rebuildMode=false;d2Close()};
 $("d2Yes").onclick=()=>{
   if(rebuildMode){rebuildMode=false;d2Close();rebuild();return}
-  if(impData){const n=impData.length;memos=impData;impData=null;if(impNames){cnames={};COLORS.forEach(c=>{if(typeof impNames[c]==="string"&&impNames[c])cnames[c]=impNames[c].slice(0,12)})}impNames=null;exBase();save();d2Close();exitSel();renderList();toast("インポートしました","ok");return}
+  if(impData){const n=impData.length;memos=impData;impData=null;if(impNames){cnames={};COLORS.forEach(c=>{if(typeof impNames[c]==="string"&&impNames[c])cnames[c]=impNames[c].slice(0,12)})}impNames=null;exBase();save();d2Close();exitSel();renderList();toast("バックアップから戻しました","ok");return}
   if(delCur){delCur=false;memos=memos.filter(m=>m.id!==cur.id);exBump();save();d2Close();home();return}
   memos=memos.filter(m=>!sel.has(m.id));exBump();save();d2Close();exitSel();renderList()};
 $("add").onclick=()=>openMemo({id:null,title:"",body:"",color:cflt||COLORS[3]},true);
@@ -878,7 +878,7 @@ const PWHINT_G=$("pwhint").innerHTML;
 function applyMode(){const m=mode();
   document.querySelectorAll("input[name=smode]").forEach(r=>{r.checked=r.value===m});
   $("gblk").style.display=m==="g"?"":"none";$("rebuildBtn").style.display=m==="g"?"":"none";
-  $("pwhint").innerHTML=m==="l"?"エクスポートするファイルを、この合言葉で暗号化します。<br>別の端末で取り込むときは、同じ合言葉を設定してください。":PWHINT_G}
+  $("pwhint").innerHTML=m==="l"?"バックアップのファイルを、この合言葉で暗号化します。<br>別の端末で戻すときは、同じ合言葉を設定してください。":PWHINT_G}
 document.querySelectorAll("input[name=smode]").forEach(r=>r.onchange=()=>{
   ls("memo:mode",r.value);driveOK=false;clearTimeout(tm);applyMode();
   if(r.value==="l"){dstat("local");toast("この端末だけで使う設定にしました","ok")}
@@ -963,7 +963,7 @@ async function expKey(salt,it){
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function parseImport(t){
   let j;try{j=JSON.parse(t.replace(/^\uFEFF/,""))}catch(e){throw {msg:"読み込めないファイルです"}}
-  if(!(j&&j.enc===2&&j.s&&j.i&&j.c))throw {msg:"古い形式のファイルは取り込めません"};
+  if(!(j&&j.enc===2&&j.s&&j.i&&j.c))throw {msg:"古い形式のファイルは戻せません"};
   if(!hasPw())throw {msg:pwMsg()};
   let inner;
   try{
@@ -976,7 +976,7 @@ function dlFile(text,name){const b=new Blob([text],{type:"application/json"}),u=
 async function doExport(){
   if(!hasPw()){toast(pwMsg(),"err");return false}
   const d=new Date(),p=n=>String(n).padStart(2,"0"),name="カラーメモ_"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json",body=await exportText();
-  const ok=()=>{exDone();toast("エクスポートしました","ok");return true};
+  const ok=()=>{exDone();toast("バックアップを作りました","ok");return true};
   try{
     if(matchMedia("(pointer:coarse)").matches&&navigator.share&&navigator.canShare){
       const f=new File([body],name,{type:"application/json"});
@@ -984,7 +984,7 @@ async function doExport(){
     dlFile(body,name);return ok()}
   catch(e){
     if(e&&e.name==="AbortError")return false;
-    try{dlFile(body,name);return ok()}catch(e2){toast("エクスポートに失敗しました","err");return false}}
+    try{dlFile(body,name);return ok()}catch(e2){toast("バックアップを作れませんでした","err");return false}}
 }
 $("rExp").onclick=()=>doExport();
 // ---- エクスポートのお知らせ（記録は端末内だけ。メモ・ドライブ・エクスポートのファイルには入れない）
@@ -998,15 +998,15 @@ function exBase(){ls("memo:exAt",String(Date.now()));ls("memo:exN","0")}
 function exDone(){exBase();ls("memo:exLast",String(Date.now()));exSkip=false;updExN()}
 let exSkip=false,exTry=0;
 function exDue(){const n=exN();if(n<=0)return "";const d=exDays(),c=exCnt();
-  if(c&&n>=c)return (exLast()?"前回のエクスポートから\n":"")+"メモを"+n+"回変えました。";
-  if(d&&Date.now()-exAt()>=d*86400000)return exLast()?"前回のエクスポートから\n"+Math.max(d,Math.floor((Date.now()-exLast())/86400000))+"日たちました。":"まだエクスポートしていません。";
+  if(c&&n>=c)return (exLast()?"前回のバックアップから\n":"")+"メモを"+n+"回変えました。";
+  if(d&&Date.now()-exAt()>=d*86400000)return exLast()?"前回のバックアップから\n"+Math.max(d,Math.floor((Date.now()-exLast())/86400000))+"日たちました。":"まだバックアップを作っていません。";
   return ""}
 function exBusy(){if(!$("A").classList.contains("on")||document.visibilityState!=="visible"||(typeof selMode!=="undefined"&&selMode))return true;
   if(typeof redirecting!=="undefined"&&redirecting)return true;
   return ["load","dlg","dlg2","pcd","cnd","exd","sortMenu","viewMenu","fltMenu"].some(i=>{const e=$(i);return e&&e.classList.contains("on")})}
 function exCheck(){if(exSkip)return;const t=exDue();if(!t)return;
   if(exBusy()){if($("load").classList.contains("on")&&exTry<30){exTry++;setTimeout(exCheck,1000)}return}
-  exTry=0;$("exT").textContent=t+"\n控えを残すために\nエクスポートしませんか？";$("exd").classList.add("on")}
+  exTry=0;$("exT").textContent=t+"\nバックアップを作りませんか？";$("exd").classList.add("on")}
 $("exNo").onclick=()=>{$("exd").classList.remove("on");exBase();updExN()};
 $("exYes").onclick=async()=>{$("exd").classList.remove("on");if(!await doExport())exSkip=true};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")exSkip=false;else setTimeout(exCheck,800)});
@@ -1014,7 +1014,7 @@ const fmtD=t=>{const d=new Date(t);return d.getFullYear()+"/"+(d.getMonth()+1)+"
 function updExN(){const d=exDays(),c=exCnt();
   $("xv1").textContent=(!d&&!c)?"知らせない":[d?d+"日":"",c?c+"回":""].filter(Boolean).join("・");
   $("xv2").textContent=exLast()?fmtD(exLast()):"まだありません";
-  $("xst").textContent=(exLast()?"前回のエクスポート："+fmtD(exLast()):"まだエクスポートしていません（"+fmtD(exAt())+"から数えています）")+"\nその後にメモを変えた回数："+exN()+"回"}
+  $("xst").textContent=(exLast()?"前回のバックアップ："+fmtD(exLast()):"まだバックアップを作っていません（"+fmtD(exAt())+"から数えています）")+"\nその後にメモを変えた回数："+exN()+"回"}
 $("xdSeg").innerHTML=XD_L.map(v=>'<label><input type="radio" name="xd" value="'+v+'"><span>'+(v?v+"日":"しない")+'</span></label>').join("");
 $("xcSeg").innerHTML=XC_L.map(v=>'<label><input type="radio" name="xc" value="'+v+'"><span>'+(v?v+"回":"しない")+'</span></label>').join("");
 $("xdSeg").onchange=e=>{ls("memo:exD",e.target.value);updExN()};
@@ -1036,10 +1036,10 @@ function parseMemos(t){
 $("fp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   let list;
   try{list=await parseImport(await f.text())}catch(x){toast((x&&x.msg)||"読み込めないファイルです","err");return}
-  if(!list.length){toast("取り込めるメモがありません","err");return}
+  if(!list.length){toast("戻せるメモがありません","err");return}
   for(const m of list){if(m.enc){const b=m.locked?await decMemo(m.enc):null;m.body=b===null?"":b;delete m.enc}}
   impData=list;
-  $("d2t").textContent="現在のメモ（"+memos.length+"件）をすべて削除し、取り込む内容（"+list.length+"件）に置き換えます。よろしいですか？";
+  $("d2t").textContent="現在のメモ（"+memos.length+"件）をすべて削除し、戻す内容（"+list.length+"件）に置き換えます。よろしいですか？";
   $("d2Yes").textContent="置き換える";$("dlg2").classList.add("on")};
 const V_LIST='<rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/>';
 const V_GRID='<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>';
@@ -1100,7 +1100,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.2215";
+const APP_VER="20261221.2231";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
