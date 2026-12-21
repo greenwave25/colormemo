@@ -24,9 +24,6 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 .screen.on{display:flex}
 #list{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;align-content:start;
 grid-auto-rows:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--bar) - 56px - 40px - 42px)/4)}
-@media (orientation:landscape) and (max-height:500px){
-#list{padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}
-#list:not(.lv):not(.dv){grid-template-columns:repeat(6,1fr);grid-auto-rows:146px}}
 .cell{background:var(--cell);border:.5px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .cell{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #list.selmode .cell:not(.sel){opacity:.75}
@@ -214,6 +211,14 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #dlg button,#dlg2 button{font-size:16px;padding:10px 16px;border-radius:10px;border:none;background:#2c2c2e;color:var(--fg);margin:0 4px}
 #dlg button.d,#dlg2 button.d{color:#ff6b6b}
 html,body,button,.cell,.ib,#list{touch-action:manipulation}
+@media (orientation:landscape) and (max-height:500px){
+/* 横向き: どの画面も、メモ一覧のマスの左端〜右端の中に収める */
+:root{--sl:max(5px,env(safe-area-inset-left,0px));--sr:max(5px,env(safe-area-inset-right,0px))}
+.screen,#cnd,#pcd,#load,#dlg,#dlg2{padding-left:var(--sl);padding-right:var(--sr)}
+#list{padding-left:0;padding-right:0}
+#sortMenu,#viewMenu,#fltMenu{right:var(--sr)}
+#ts{max-width:calc(100vw - 2*max(var(--sl),var(--sr)))}
+#list:not(.lv):not(.dv){grid-template-columns:repeat(6,1fr);grid-auto-rows:146px}}
 </style>
 </head>
 <body>
@@ -1030,7 +1035,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.1430";
+const APP_VER="20261221.1440";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
