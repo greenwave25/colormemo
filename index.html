@@ -74,6 +74,7 @@ input[type=email],input[type=password]{width:100%;font-size:18px;padding:12px;bo
 .top{display:flex;justify-content:flex-end;align-items:center;height:56px;padding:0 8px;flex:none;position:relative}
 #cwrap{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 232px)}
 #logo{flex:0 1 93px;min-width:50px;height:26px;display:block;pointer-events:none}
+#logo{display:none!important}/* ロゴを一時的に隠す。戻すときはこの行を消す */
 #cname{min-width:28px;font-size:14px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #cnt{flex:none;min-width:34px;box-sizing:border-box;text-align:center;padding:4px 10px;border:1px solid var(--sub);border-radius:6px;font-size:15px;font-weight:600;color:var(--fg);line-height:1.2}
 .top .ib{height:48px}
@@ -1100,7 +1101,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.2242";
+const APP_VER="20261221.2256";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
