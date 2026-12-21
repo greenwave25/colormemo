@@ -217,6 +217,7 @@ html,body,button,.cell,.ib,#list{touch-action:manipulation}
 :root{--sl:max(5px,env(safe-area-inset-left,0px));--sr:max(5px,env(safe-area-inset-right,0px))}
 .screen,#cnd,#pcd,#load,#dlg,#dlg2{padding-left:var(--sl);padding-right:var(--sr)}
 #list{padding-left:0;padding-right:0}
+#list .cell{outline-offset:-1px}
 #sortMenu,#viewMenu,#fltMenu{right:var(--sr)}
 #ts{max-width:calc(100vw - 2*max(var(--sl),var(--sr)))}
 /* 画面の一番上はiPhoneがタップを受け取りにくいので、上にボタンがある画面は少し下げる */
@@ -1038,7 +1039,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.1535";
+const APP_VER="20261221.1540";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
