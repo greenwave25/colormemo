@@ -1038,7 +1038,7 @@ $("trimPaste").onchange=()=>ls("memo:trim",$("trimPaste").checked?"1":"0");
   ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
   document.addEventListener("dblclick",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
 })();
-const APP_VER="20261221.1520";
+const APP_VER="20261221.1535";
 document.getElementById("appVer").textContent=APP_VER;
 /* メモ画面: キーボード表示中も画面ごとずれないよう、見えている範囲に固定する */
 (function(){
@@ -1087,6 +1087,17 @@ document.getElementById("appVer").textContent=APP_VER;
   v.addEventListener("resize",fit);v.addEventListener("scroll",fit);
   window.addEventListener("scroll",fit);
   B.addEventListener("touchmove",e=>{if(e.target.id!=="bd"&&!(e.target.closest&&e.target.closest("#hlB")))e.preventDefault()},{passive:false});
+  /* 上のボタン: 指が少しでも動くと上の行の処理でタップが取り消されてしまうため、
+     ボタンの上で触れてボタンの上で離したら、こちらでボタンを押す */
+  let tb=null,tx=0,ty=0,tt=0;
+  B.addEventListener("touchstart",e=>{tb=null;if(e.touches.length!==1||!e.target.closest)return;const b=e.target.closest("#barEdit button,#barView button");if(!b)return;tb=b;tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true,capture:true});
+  B.addEventListener("touchcancel",()=>{tb=null},{passive:true,capture:true});
+  B.addEventListener("touchend",e=>{const b=tb;tb=null;if(!b)return;const c=e.changedTouches[0];if(!c)return;
+    const r=b.getBoundingClientRect(),m=12;
+    if(Date.now()-tt>800||Math.abs(c.clientX-tx)>30||Math.abs(c.clientY-ty)>30||c.clientX<r.left-m||c.clientX>r.right+m||c.clientY<r.top-m||c.clientY>r.bottom+m)return;
+    e.preventDefault();
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();
+    b.click()},{passive:false,capture:true});
   fit();
 })();
 </script>
